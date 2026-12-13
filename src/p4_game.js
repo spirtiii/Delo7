@@ -491,7 +491,7 @@ $('#setBack').onclick=()=>closeSub('settings');$('#caseBack').onclick=()=>closeS
 function syncSet(){for(const[seg,k]of[['qSeg','q'],['vSeg','v'],['gSeg','g'],['fSeg','f']])for(const b of $('#'+seg).children)b.classList.toggle('on',+b.dataset[k]==+QS[k]);$('#vol').value=QS.vol}
 for(const[seg,k]of[['qSeg','q'],['vSeg','v'],['gSeg','g'],['fSeg','f']])$('#'+seg).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;QS[k]=+b.dataset[k];saveQS();syncSet();applyQS()});
 $('#vol').oninput=e=>{QS.vol=+e.target.value;saveQS();applyQS()};
-function applyQS(){VO.on=!!QS.v;safeSurf(!QS.f);if(A.on&&A.m)A.m.gain.value=QS.vol/100;const sh=QS.q>0;if(renderer.shadowMap.enabled!==sh||hlL.castShadow!==sh){renderer.shadowMap.enabled=sh;hlL.castShadow=sh;torch.castShadow=sh;scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}})}resize()}
+function applyQS(){VO.on=!!QS.v;safeSurf(!QS.f);if(A.on&&A.m)A.m.gain.value=QS.vol/100;const sh=QS.q>0&&QS.f==1;if(renderer.shadowMap.enabled!==sh||hlL.castShadow!==sh){renderer.shadowMap.enabled=sh;hlL.castShadow=sh;torch.castShadow=sh;scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}})}resize()}
 addEventListener('keydown',e=>{if(e.code=='Escape'){if(state=='play')pauseGame();else if(state=='pause')resumeGame()}});
 $('#again').onclick=()=>{$('#end').style.display='none';newGame();last=performance.now()};
 VO.on=!!QS.v;safeSurf(!QS.f);
@@ -571,7 +571,8 @@ function update(dt){
   fear=lerp(fear,clamp(1-d/330,0,1),Math.min(1,dt*3));
   if(d<14&&ghost.hunt)caught()}
  else fear=Math.max(0,fear-dt*.4);
- if(ghost.on&&ghost.car&&mode=='car'&&!dying&&!cine.on){const dx=player.x-ghost.x,dy=player.y-ghost.y,d=Math.max(1,Math.hypot(dx,dy)),v=spd(player),s=Math.max(ghost.spd,v*.9)+(d>420?120:0);
+ if(ghost.on&&ghost.car&&mode=='car'&&!dying&&!cine.on){const dx=player.x-ghost.x,dy=player.y-ghost.y,d=Math.max(1,Math.hypot(dx,dy)),v=spd(player),s=Math.min(310,Math.max(ghost.spd,v*.82)+(d<160?40:0));
+  if(d>640){ghost.car=false;ghost.carT=0;ghostOff();A.play('whoosh',.8);toast('Оторвался!');fear=0}
   ghost.x+=dx/d*s*dt;ghost.y+=dy/d*s*dt;ghost.a=Math.atan2(dy,dx);ghost.frozen=false;ghost.vis=true;ghostStep+=s*dt;if(ghostStep>16){ghostStep=0;ghost.side=-(ghost.side||1);addFoot(ghost.x,ghost.y,ghost.a,ghost.side,'bare')}
   fear=lerp(fear,clamp(1-d/380,0,1),Math.min(1,dt*3));if(d<220&&Math.random()<dt*1.5)mirrorScareT=.3;if(d<28)caught()}
  grNear=0;

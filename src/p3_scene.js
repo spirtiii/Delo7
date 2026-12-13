@@ -4,7 +4,7 @@ const QS=(()=>{let s={};try{s=JSON.parse(localStorage.getItem('ns_q')||'{}')}cat
 const saveQS=()=>{try{localStorage.setItem('ns_q',JSON.stringify(QS))}catch(e){}};
 {const lb=document.getElementById('loadBar'),lt=document.getElementById('loadTxt');THREE.DefaultLoadingManager.onProgress=(u,a,b)=>{lb.style.width=(a/b*100|0)+'%';lt.textContent=a+' / '+b}}
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',precision:'highp'});
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=matchMedia('(pointer:coarse)').matches?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=QS.q>0&&QS.f==1;renderer.shadowMap.type=matchMedia('(pointer:coarse)').matches?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
 const scene=new THREE.Scene();
 const NIGHT=new THREE.Color(0x030409),DAWNC=new THREE.Color(0x857383);
@@ -60,6 +60,7 @@ function fsPass(mat,target){fsQ.material=mat;renderer.setRenderTarget(target);re
  const rm=phong(0xffffff,{map:T.road,normalMap:T.road_n,normalScale:new THREE.Vector2(.5,.5),shininess:40,specular:0x3a4250,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  for(const c of RC)for(const hor of[1,0]){const len=WS-300,pg=new THREE.PlaneGeometry(len,120).rotateX(-Math.PI/2);uvScale(pg,len/130,1);
   const r=new THREE.Mesh(pg,rm);r.position.set(hor?WS/2:c,hor?.25:.35,hor?c:WS/2);if(!hor)r.rotation.y=Math.PI/2;r.receiveShadow=true;scene.add(r)}
+ for(const d of DW){const v=d[3]>d[2],len=v?d[3]:d[2],wd=v?d[2]:d[3],pg=new THREE.PlaneGeometry(len,wd).rotateX(-Math.PI/2);uvScale(pg,len/130,wd/120);const r=new THREE.Mesh(pg,rm);r.position.set(d[0]+d[2]/2,.3,d[1]+d[3]/2);if(v)r.rotation.y=Math.PI/2;r.receiveShadow=true;scene.add(r)}
  const sg=new THREE.CircleGeometry(SQ.r,48).rotateX(-Math.PI/2);uvScale(sg,2.6,2.6);const sq=new THREE.Mesh(sg,rm);sq.position.set(SQ.x,.45,SQ.y);sq.receiveShadow=true;scene.add(sq);
  for(const b of S){if(b.fence)continue;const d=glow(b.x+b.w/2,b.y+b.h/2,1,0x000000,.55,.5,THREE.NormalBlending);d.scale.set(b.w*.85+50,1,b.h*.85+50)}
  const ice=new THREE.Mesh(new THREE.CircleGeometry(160,40).rotateX(-Math.PI/2),phong(0x223340,{shininess:120,specular:0x8899aa}));ice.position.set(750,.5,2560);ice.receiveShadow=true;scene.add(ice);
@@ -215,7 +216,7 @@ const LT=92;
  lamps.forEach((l,i)=>{q.setFromAxisAngle(Y,l.f*TAU);m.compose(V(l.x,0,l.y),q,V(1,1,1));po.setMatrixAt(i,m);hd.setMatrixAt(i,m);bu.setMatrixAt(i,m);bu.setColorAt(i,c.setHex(l.dead?0x1a1a1a:0xf0f4ff));
   l.lx=l.x+Math.cos(-l.f*TAU)*6;l.lz=l.y+Math.sin(-l.f*TAU)*6;if(!l.dead)l.g=glow(l.lx,l.lz,110,0xc8d4ff,.1)});
  po.castShadow=true;hd.castShadow=true;scene.add(po,hd,bu);}
-const shaftM=new THREE.MeshBasicMaterial({color:0xc8d4ff,transparent:true,opacity:.045,blending:ADD,depthWrite:false,side:THREE.DoubleSide,fog:true});
+const shaftM=new THREE.MeshBasicMaterial({color:0xc8d4ff,transparent:true,opacity:.03,blending:ADD,depthWrite:false,side:THREE.DoubleSide,fog:true});
 const shaftG=new THREE.ConeGeometry(52,LT-6,20,1,true).translate(0,-(LT-6)/2,0);
 const shaftIM=new THREE.InstancedMesh(shaftG,shaftM,lamps.length);{const m4=new THREE.Matrix4();lamps.forEach((l,i)=>{m4.makeTranslation(l.lx,LT-4,l.lz);if(l.dead)m4.makeScale(0,0,0);shaftIM.setMatrixAt(i,m4)});shaftIM.frustumCulled=false;scene.add(shaftIM)}
 function lampOff(l,off=true){if(l.dead)return;l.off=off;if(l.g)l.g.material.opacity=off?0:.1;const i=lamps.indexOf(l),m4=new THREE.Matrix4();if(off)m4.makeScale(0,0,0);else m4.makeTranslation(l.lx,LT-4,l.lz);shaftIM.setMatrixAt(i,m4);shaftIM.instanceMatrix.needsUpdate=true}
@@ -302,10 +303,10 @@ let PARTS=[];const _pm=new THREE.Matrix4(),_pl=new THREE.Matrix4(),_pq=new THREE
 function updParked(c){_pq.setFromAxisAngle(_Yp,-c.a);_pm.compose(V(c.x,0,c.y),_pq,V(1,1,1));for(const e of c.parts){const p=e.p;_pl.compose(V(p.x,p.y,p.z),new THREE.Quaternion(),V(p.sx,p.sy,p.sz));_pl.premultiply(_pm);e.gr.im.setMatrixAt(e.k,_pl);e.gr.im.instanceMatrix.needsUpdate=true}}
 const _Yp=V(0,1,0);
 const hlL=new THREE.SpotLight(0xfff0d2,8,480,.34,.45,0),hlR=new THREE.SpotLight(0xfff0d2,8,480,.34,.45,0);
-hlL.castShadow=QS.q>0;hlL.shadow.mapSize.set(QS.q==2?2048:1024,QS.q==2?2048:1024);hlL.shadow.camera.near=4;hlL.shadow.camera.far=480;hlL.shadow.bias=-.0008;hlL.shadow.normalBias=.6;
+hlL.castShadow=QS.q>0&&QS.f==1;hlL.shadow.mapSize.set(QS.q==2?2048:1024,QS.q==2?2048:1024);hlL.shadow.camera.near=4;hlL.shadow.camera.far=480;hlL.shadow.bias=-.0008;hlL.shadow.normalBias=.6;
 const tail=new THREE.PointLight(0xff1a1a,1,60,0),fill=new THREE.PointLight(0x9fb4e0,1.3,110,0);
 const pSpot=new THREE.SpotLight(0xffffff,0,440,.4,.5,0);
-const torch=new THREE.SpotLight(0xfff2dc,0,340,.36,.5,0);torch.castShadow=QS.q>0;torch.shadow.mapSize.set(512,512);torch.shadow.camera.near=2;torch.shadow.camera.far=340;torch.shadow.bias=-.001;torch.shadow.normalBias=.6;
+const torch=new THREE.SpotLight(0xfff2dc,0,340,.36,.5,0);torch.castShadow=QS.q>0&&QS.f==1;torch.shadow.mapSize.set(512,512);torch.shadow.camera.near=2;torch.shadow.camera.far=340;torch.shadow.bias=-.001;torch.shadow.normalBias=.6;
 const torchBeam=new THREE.Mesh(new THREE.ConeGeometry(48,220,16,1,true).translate(0,-110,0).rotateZ(Math.PI/2),basic(0xfff4e0,{map:beamT,transparent:true,opacity:.03,blending:ADD,depthWrite:false,side:THREE.DoubleSide,fog:false}));scene.add(torchBeam);
 scene.add(hlL,hlL.target,hlR,hlR.target,tail,fill,pSpot,pSpot.target,torch,torch.target);
 const hlGlow=[glow(0,0,26,0xfff0d0,.5,10),glow(0,0,26,0xfff0d0,.5,10)];
@@ -330,7 +331,13 @@ function glowAt(g,r){const m=new THREE.Mesh(glowG,basic(0x9cc8ff,{map:radTex,tra
 function animH(h,x,y,a,spd,dt){h.g.position.set(x,0,y);h.g.rotation.y=-a;if(h.mixer){h.spd=spd;return}h.t+=dt*spd*.12;const s=Math.sin(h.t)*Math.min(1,spd/30)*.7;h.lL.rotation.z=s;h.lR.rotation.z=-s;h.aL.rotation.z=-s*.8;h.aR.rotation.z=s*.8}
 /* --- GLB characters (Quaternius, CC0) --- */
 const GL=new GLTFLoader(),MD={};
-await Promise.all(['Male_Casual','Male_LongSleeve','Male_Shirt','Male_Suit','Female_Dress','Female_Alternative'].map(n=>new Promise(res=>GL.load('mdl/'+n+'.json',g=>{MD[n]=g;res()},undefined,()=>res()))));
+function toGLB(j){const b64=j.buffers[0].uri.split(',')[1],bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));delete j.buffers[0].uri;j.buffers[0].byteLength=bin.length;
+ let js=new TextEncoder().encode(JSON.stringify(j));const jp=(4-js.length%4)%4,bp=(4-bin.length%4)%4;const jl=js.length+jp,bl=bin.length+bp,tot=12+8+jl+8+bl;
+ const out=new Uint8Array(tot),dv=new DataView(out.buffer);dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,tot,true);
+ dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);out.set(js,20);for(let i=0;i<jp;i++)out[20+js.length+i]=32;
+ const o2=20+jl;dv.setUint32(o2,bl,true);dv.setUint32(o2+4,0x004E4942,true);out.set(bin,o2+8);return out.buffer}
+const loadM=n=>fetch('mdl/'+n+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>new Promise((res,rej)=>GL.parse(toGLB(j),'',res,rej)));
+await Promise.all(['Male_Casual','Male_LongSleeve','Male_Shirt','Male_Suit','Female_Dress','Female_Alternative'].map(n=>loadM(n).then(g=>{MD[n]=g}).catch(e=>loadM(n).then(g=>{MD[n]=g}).catch(e2=>console.warn('model',n,e2)))));
 const CHARS=[];
 function char(model,o={}){
  const src=MD[model];if(!src){const h=human(o.fb||{});return h}
@@ -400,5 +407,4 @@ function reset3D(){if(!parkedI)buildParked();else parked.forEach((c,i)=>{c.parts
 /* --- safe surfaces: no normal maps / no specular glints (mobile speckle fix) --- */
 function safeSurf(on){scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms){
  if(m.userData.nm===undefined)m.userData.nm=m.normalMap||null;if(m.userData.sp===undefined&&m.specular)m.userData.sp=m.specular.clone();
- const want=on?null:m.userData.nm;if(m.normalMap!==want){m.normalMap=want;m.needsUpdate=true}
- if(m.specular&&m.userData.sp){if(on)m.specular.setScalar(0);else m.specular.copy(m.userData.sp)}}})}
+ if(m.normalMap!==m.userData.nm){m.normalMap=m.userData.nm;m.needsUpdate=true}}})}

@@ -58,7 +58,8 @@ const P={
  hospSide:{x:3000,y:760,n:'Больница, задний двор'},depot:{x:3300,y:2112,n:'Депо'},booth:{x:3720,y:2302,n:'Будка сторожа'},dachaRoad:{x:3335,y:1192,n:'Дачи «Рассвет»'},dacha13:{x:3335,y:960,n:'Участок 13'},z13:{x:955,y:1840,n:'Заводская, 13'},pondRoad:{x:900,y:2112,n:'Лесной пруд'},pond:{x:720,y:2420,n:'Лесной пруд'},hole:{x:760,y:2545,n:'Полынья'},capP:{x:700,y:1835,n:'Следы'},hospYard:{x:2610,y:1040,n:'Двор больницы'},fz1:{x:2860,y:1000,n:'Предохранитель'},fz2:{x:2780,y:700,n:'Предохранитель'},fz3:{x:2300,y:980,n:'Предохранитель'},hospBox:{x:2560,y:1075,n:'Щиток у ворот'},chapel:{x:1650,y:2152,n:'Часовня'},g13:{x:955,y:1745,n:'Гараж 13'},rec:{x:938,y:1722,n:'Магнитофон'},square:{x:1200,y:1200,n:'Площадь'}
 };
 const inRect=(x,y,r,m=0)=>x>r[0]-m&&x<r[0]+r[2]+m&&y>r[1]-m&&y<r[1]+r[3]+m;
-const isRoad=(x,y)=>roads.some(r=>inRect(x,y,r))||Math.hypot(x-SQ.x,y-SQ.y)<SQ.r;
+const DW=[[300,1807,400,56],[947,1108,56,92],[1424,300,56,390],[1740,1818,360,56],[2815,1612,185,56],[955,1812,245,56],[692,2100,56,320],[3307,960,56,240]];
+const isRoad=(x,y)=>roads.some(r=>inRect(x,y,r))||DW.some(r=>inRect(x,y,r))||Math.hypot(x-SQ.x,y-SQ.y)<SQ.r;
 const inBld=(x,y,m)=>S.some(b=>x>b.x-m&&x<b.x+b.w+m&&y>b.y-m&&y<b.y+b.h+m)||(x>G13.x-m&&x<G13.x+G13.w+m&&y>G13.y-m&&y<G13.y+G13.h+m);
 const nearPOI=(x,y,m)=>Object.values(P).some(p=>Math.hypot(p.x-x,p.y-y)<m);
 const inCem=(x,y,m=0)=>x>1300-m&&x<2000+m&&y>2200-m&&y<2900+m;

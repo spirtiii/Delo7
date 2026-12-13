@@ -34,6 +34,7 @@ function render3D(now,dt){
  // talking heads
  if(cur&&TALK[cur.who]){const h=TALK[cur.who]();if(h&&h.head){if(h.mixer){h.head.rotation.x+=Math.sin(now/110)*.12;h.head.rotation.y+=Math.sin(now/420)*.15}}}
  ghostH.frozen=!!(ghost.vis&&ghost.frozen);
+ shaftIM.visible=camera.position.y>70;
  lampSortT-=dt;if(lampSortT<=0){lampSortT=.3;const fc=foot?man:player.x<-1000?cam:player;lampNear=liveLamps.slice().sort((a,b)=>(a.x-fc.x)**2+(a.y-fc.y)**2-((b.x-fc.x)**2+(b.y-fc.y)**2)).slice(0,5)}
  lampL.forEach((s,i)=>{const l=lampNear[i];if(!l||l.off||i>=[3,4,5][QS.q]){s.intensity=0;return}s.position.set(l.lx,LT-3,l.lz);s.target.position.set(l.lx,0,l.lz);
   const fl=(l.f<.12||(fear>.5&&Math.hypot(l.x-man.x,l.y-man.y)<300))?(Math.random()<.8?1:.1):1;s.intensity=1.8*night*fl;if(l.g)l.g.material.opacity=.1*night*fl});
