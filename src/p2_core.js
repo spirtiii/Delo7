@@ -95,40 +95,50 @@ const obst=trees.map(t=>({x:t.x,y:t.y,r:8})).concat(lamps.map(l=>({x:l.x,y:l.y,r
 
 /* ================= AUDIO ================= */
 const SN=['wind','steps','engine','door','heart','scream','static','whisper','tape','crash','skid','siren','sting','buzz','dog','train','notify','breath','knock','body','dogbark','dogs','ghost','gliss','growl','hit','horror4','howl','ice','laugh','run','scrape','whoosh'];
+const AMBN=new Set(['wind','dog','dogbark','dogs','howl','train']);
 const A={on:false,buf:{},L:{},amb:8,
 init(){if(this.on)return;
  try{this.c=new(window.AudioContext||window.webkitAudioContext)();this.on=true}catch(e){return}
  const C=this.c;this.m=C.createGain();this.m.gain.value=.95;const comp=C.createDynamicsCompressor();this.m.connect(comp);comp.connect(C.destination);
  this.fx=C.createGain();this.fx.connect(this.m);this.vo=C.createGain();this.vo.gain.value=1.25;this.vo.connect(this.m);
+ this.mu=C.createGain();this.mu.connect(this.m);this.ambG=C.createGain();this.ambG.connect(this.m);this.sfxG=this.fx;this.vols&&this.vols();
  const nb=C.createBuffer(1,C.sampleRate*2,C.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.nb=nb;
  const nl=(type,f,q,gv)=>{const s=C.createBufferSource();s.buffer=nb;s.loop=true;const fl=C.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=C.createGain();g.gain.value=gv;s.connect(fl);fl.connect(g);g.connect(this.fx);s.start();return{g,fl}};
  this.crunch=nl('highpass',2600,.7,0);this.roll=nl('lowpass',240,.7,0);
  for(const n of SN)fetch('snd/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>C.decodeAudioData(b)).then(bf=>this.buf[n]=bf).catch(()=>{});
 },
-loop(n){if(this.L[n])return this.L[n];const b=this.buf[n];if(!b)return null;const C=this.c,s=C.createBufferSource();s.buffer=b;s.loop=true;const g=C.createGain();g.gain.value=0;s.connect(g);g.connect(this.fx);s.start(0,Math.random()*b.duration);return this.L[n]={s,g}},
+dst(n){return AMBN.has(n)?this.ambG:this.fx},
+loop(n){if(this.L[n])return this.L[n];const b=this.buf[n];if(!b)return null;const C=this.c,s=C.createBufferSource();s.buffer=b;s.loop=true;const g=C.createGain();g.gain.value=0;s.connect(g);g.connect(this.dst(n));s.start(0,Math.random()*b.duration);return this.L[n]={s,g}},
+loop2(key,n,gain,rate,pan=0){if(!this.on)return;let l=this.L[key];if(!l){const b=this.buf[n];if(!b)return;const C=this.c,s=C.createBufferSource();s.buffer=b;s.loop=true;const g=C.createGain();g.gain.value=0;const p=C.createStereoPanner?C.createStereoPanner():null;s.connect(g);if(p){g.connect(p);p.connect(this.fx)}else g.connect(this.fx);s.start(0,Math.random()*b.duration);l=this.L[key]={s,g,p}}
+ const t=this.c.currentTime;l.g.gain.setTargetAtTime(gain,t,.12);if(rate)l.s.playbackRate.setTargetAtTime(rate,t,.12);if(l.p)l.p.pan.setTargetAtTime(clamp(pan,-1,1),t,.1)},
+vols(){if(!this.on||typeof QS=='undefined')return;const t=this.c.currentTime;this.m.gain.setTargetAtTime(QS.vol/100,t,.05);this.mu.gain.setTargetAtTime(QS.mu/100,t,.05);this.fx.gain.setTargetAtTime(QS.sfx/100,t,.05);this.ambG.gain.setTargetAtTime(QS.amb/100,t,.05);this.vo.gain.setTargetAtTime(1.25*QS.vox/100,t,.05)},
+horn(v=.12,pan=0,dur=.5){if(!this.on)return;const C=this.c,t=C.currentTime,g=C.createGain(),f=C.createBiquadFilter(),p=C.createStereoPanner?C.createStereoPanner():null;f.type='lowpass';f.frequency.value=1400;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setValueAtTime(v,t+dur);g.gain.linearRampToValueAtTime(0,t+dur+.08);
+ for(const fr of[392,494]){const o=C.createOscillator();o.type='square';o.frequency.value=fr;o.connect(f);o.start(t);o.stop(t+dur+.1)}f.connect(g);if(p){p.pan.value=clamp(pan,-1,1);g.connect(p);p.connect(this.ambG)}else g.connect(this.ambG)},
+click(){if(!this.on)return;this.tone(2200,.02,'square',.03);this.tone(900,.03,'square',.02,0,.02)},
+wipe(){if(!this.on)return;const C=this.c,t=C.currentTime,s=C.createBufferSource();s.buffer=this.nb;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(1500,t+.5);f.Q.value=3;const g=C.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.1);g.gain.linearRampToValueAtTime(0,t+.55);s.connect(f);f.connect(g);g.connect(this.fx);s.start(t,Math.random());s.stop(t+.6)},
 set(n,gain,rate,tc=.15){const l=this.loop(n);if(!l)return;const t=this.c.currentTime;l.g.gain.setTargetAtTime(gain,t,tc);if(rate)l.s.playbackRate.setTargetAtTime(rate,t,.1)},
-play(n,gain=1,rate=1,dur){const b=this.buf[n];if(!this.on||!b)return null;const C=this.c,s=C.createBufferSource();s.buffer=b;s.playbackRate.value=rate;const g=C.createGain();g.gain.value=gain;s.connect(g);g.connect(this.fx);s.start();if(dur){g.gain.setTargetAtTime(0,C.currentTime+dur,.05);s.stop(C.currentTime+dur+.3)}return s},
+play(n,gain=1,rate=1,dur){const b=this.buf[n];if(!this.on||!b)return null;const C=this.c,s=C.createBufferSource();s.buffer=b;s.playbackRate.value=rate;const g=C.createGain();g.gain.value=gain;s.connect(g);g.connect(this.dst(n));s.start();if(dur){g.gain.setTargetAtTime(0,C.currentTime+dur,.05);s.stop(C.currentTime+dur+.3)}return s},
 voice(url){if(!this.on)return Promise.reject();const C=this.c;this.vb=this.vb||{};const p=this.vb[url]||(this.vb[url]=fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>C.decodeAudioData(b)));
  return p.then(bf=>{this.vstop();const s=C.createBufferSource();s.buffer=bf;s.connect(this.vo);s.start();this.vs=s;return s})},
 prefetch(url){if(!this.on)return;this.vb=this.vb||{};if(!this.vb[url])this.vb[url]=fetch(url).then(r=>r.arrayBuffer()).then(b=>this.c.decodeAudioData(b)).catch(()=>null)},
 mus(n,vol=.42,fade=2){if(!this.on)return;const C=this.c;if(this.curM&&this.curM.n==n){if(this.curM.g)this.curM.g.gain.setTargetAtTime(vol,C.currentTime,fade/3);return}this.musStop(fade);const me={n};this.curM=me;this.mb=this.mb||{};
  const p=this.mb[n]||(this.mb[n]=fetch('snd/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>C.decodeAudioData(b)));
- p.then(bf=>{if(this.curM!==me)return;const s=C.createBufferSource();s.buffer=bf;s.loop=true;const g=C.createGain();g.gain.value=0;s.connect(g);g.connect(this.m);s.start();g.gain.setTargetAtTime(vol,C.currentTime,fade/3);me.s=s;me.g=g}).catch(()=>{})},
+ p.then(bf=>{if(this.curM!==me)return;const s=C.createBufferSource();s.buffer=bf;s.loop=true;const g=C.createGain();g.gain.value=0;s.connect(g);g.connect(this.mu);s.start();g.gain.setTargetAtTime(vol,C.currentTime,fade/3);me.s=s;me.g=g}).catch(()=>{})},
 musStop(fade=2){const m=this.curM;if(!m)return;this.curM=null;if(m.g){const t=this.c.currentTime;m.g.gain.cancelScheduledValues(t);m.g.gain.setTargetAtTime(0,t,fade/3);try{m.s.stop(t+fade*2+.1)}catch(e){}}},
 musPre(n){if(!this.on)return;this.mb=this.mb||{};if(!this.mb[n])this.mb[n]=fetch('snd/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>this.c.decodeAudioData(b)).catch(()=>null)},
 vstop(){if(this.vs){try{this.vs.stop()}catch(e){}this.vs=null}},
 hush(d=1.5){if(!this.on)return;const t=this.c.currentTime;this.fx.gain.cancelScheduledValues(t);this.fx.gain.setTargetAtTime(.04,t,.25);this.fx.gain.setTargetAtTime(1,t+d,.08)},
 upd(o,dt){if(!this.on)return;const C=this.c,t=C.currentTime,{car,foot,sir,fear,night,talk}=o,sp=car?Math.hypot(car.vx,car.vy):0,on=car&&!car.dead;
  const duck=talk?.55:1;
- this.set('engine',on?(foot?.12:(.28+(car.gas?.22:0)+sp/1600))*duck:0,.65+sp/380+(car&&car.gas?.12:0));
+ const rpm=o.rpm||(800+sp*14);this.set('engine',on?(foot?.12:(.26+(car.gas?.2:0)+rpm/26000))*duck:0,.5+rpm/5600);
  this.set('skid',car&&!foot?clamp((car.slip-80)/450,0,.5)*duck:0,1);
- this.set('wind',(.35+.25*Math.sin(t*.13))*night*duck);
+ this.set('wind',(.3+.22*Math.sin(t*.13)+(o.storm||0)*.35)*night*duck,.9+(o.storm||0)*.25);
  this.set('whisper',fear>.35?(fear-.35)*1.1:0,.9+fear*.2);
  this.set('heart',fear>.2?Math.min(1,(fear-.1)*1.3):0,.75+fear*.8);this.set('breath',foot&&fear>.3?(fear-.3)*1.2:0);
  this.set('run',o.gr?clamp(1-o.gr/260,0,1)*.55:0,1.1);this.set('dogs',0);
  this.set('siren',sir?clamp(1-sir/900,0,1)*.6:0);
  this.crunch.g.gain.setTargetAtTime(car&&!foot&&!car.road?clamp(sp/2500,0,.07):0,t,.1);this.roll.g.gain.setTargetAtTime(foot?0:clamp(sp/2000,0,.15),t,.1);
- this.amb-=dt;if(this.amb<=0){this.amb=18+Math.random()*25;const k=Math.random();if(k<.2)this.play('dog',.25+Math.random()*.2,.9+Math.random()*.2,8);else if(k<.4)this.play(Math.random()<.5?'howl':'dogbark',.22,.95,10);else if(k<.6)this.play('train',.2,.95,7);else if(k<.75)this.play('knock',.15,.8)}
+ this.amb-=dt;if(this.amb<=0){this.amb=16+Math.random()*24;const k=Math.random();if(k<.2)this.play('dog',.25+Math.random()*.2,.9+Math.random()*.2,8);else if(k<.4)this.play(Math.random()<.5?'howl':'dogbark',.22,.95,10);else if(k<.55)this.play('train',.2,.95,7);else if(k<.7)this.play('knock',.15,.8);else if(k<.85)this.horn(.03+Math.random()*.03,Math.random()*2-1,.25+Math.random()*.6)}
 },
 tone(f,dur,type,gv,f2,delay=0){const C=this.c,o=C.createOscillator(),g=C.createGain(),t=C.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(gv,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(this.fx);o.start(t);o.stop(t+dur+.05)},
 crash(p){if(!this.on)return;const v=clamp(p/400,.15,1);if(!this.play('crash',v*1.1,.9+Math.random()*.25))this.tone(110,.35,'sine',.6*v,35)},
@@ -159,9 +169,10 @@ function stepCar(c,inp,dt){
  let vf=c.vx*fx+c.vy*fy,vl=-c.vx*fy+c.vy*fx;
  c.road=isRoad(c.x,c.y);
  let grip=c.road?(c.cop?4.5:3.1):2.3,drag=c.road?.3:1.05;if(inp.hb){grip*=.22;drag+=.5}
+ if(c.taxi&&typeof WX!='undefined'){grip*=c.road?1-.16*WX.storm:.92;vl+=(-WX.wx*fy+WX.wz*fx)*.05*dt*WX.gust*Math.min(1,Math.abs(vf)/120)}
  c.gas=inp.gas;c.brake=inp.brake;
  if(inp.gas&&vf<c.max)vf+=c.acc*dt*(1-Math.max(0,vf)/c.max*.55);
- if(inp.brake){if(vf>8)vf-=540*dt;else if(vf>-c.rev)vf-=170*dt}
+ if(inp.brake){if(vf>8)vf-=(c.road?540:400)*dt;else if(vf>-c.rev)vf-=170*dt}
  if(!inp.gas&&!inp.brake)vf-=Math.sign(vf)*Math.min(Math.abs(vf),55*dt);
  vf*=1-drag*dt;vl*=Math.max(0,1-grip*dt);c.slip=Math.abs(vl);
  const sf=clamp(vf/110,-1,1),tgt=inp.steer*sf*(inp.hb?3.4:2.6)*(1-.42*Math.min(1,Math.abs(vf)/c.max));

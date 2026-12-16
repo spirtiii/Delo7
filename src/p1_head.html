@@ -83,7 +83,7 @@ input[type=range]{accent-color:var(--red);width:140px}
 .item .ic{flex:none;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-size:20px}
 .item b{display:block;font-size:14px;margin-bottom:2px}.item p{margin:0;font-size:13px;color:#b3b7bf;line-height:1.45}
 .item.lock{opacity:.35}
-#pause,#settings,#case,#ends{background:rgba(0,0,0,.6);display:none;z-index:8}
+#pause,#settings,#case,#ends,#about{background:rgba(0,0,0,.6);display:none;z-index:8}
 #paper,#grave,#log{background:rgba(0,0,0,.8);display:none}
 #paper .pg{background:#ddd6c3;color:#1b1a17;max-width:350px;width:100%;padding:16px 18px 18px;font-family:'PT Serif',Georgia,serif;text-align:left;box-shadow:0 10px 40px #000;transform:rotate(-2deg);filter:sepia(.3) contrast(1.05)}
 #paper .mast{font-weight:700;font-size:13px;border-bottom:2px solid #1b1a17;padding-bottom:4px;display:flex;justify-content:space-between}
@@ -113,6 +113,131 @@ input[type=range]{accent-color:var(--red);width:140px}
 #fxo .gr{inset:-64px;background-size:128px 128px;opacity:.1;mix-blend-mode:overlay}
 #fxo .vg{background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 38%,rgba(0,0,0,.72) 100%)}
 #fxo .rd{background:radial-gradient(ellipse at 50% 50%,rgba(120,0,0,.15) 20%,rgba(90,0,0,.75) 100%);opacity:0;mix-blend-mode:multiply}
+
+/* ===== title: scarier main menu ===== */
+#title{background:linear-gradient(90deg,rgba(0,0,0,.86) 0%,rgba(0,0,0,.55) 38%,rgba(0,0,0,0) 70%),radial-gradient(ellipse at 70% 45%,rgba(0,0,0,0) 30%,rgba(0,0,0,.75) 100%);align-items:flex-start;justify-content:center;padding:24px max(24px,6vw);overflow:hidden}
+#title .tBox{position:relative;max-width:440px;text-align:left;animation:tIn 2.4s ease-out both}
+@keyframes tIn{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+#title h1{position:relative;font-family:'Rubik Wet Paint',serif;font-weight:400;color:var(--red);font-size:clamp(54px,11vw,118px);line-height:.88;margin:6px 0 14px;text-shadow:0 0 30px rgba(224,36,47,.55),0 0 2px #ff6a6a;animation:flick 7s infinite}
+#title h1 span{display:block}#title h1 span:last-child{margin-left:.5em}
+#title h1::before,#title h1::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%;color:transparent;pointer-events:none;opacity:0}
+#title h1::before{text-shadow:-3px 0 rgba(0,255,255,.5);animation:gl 5.3s infinite steps(1)}
+#title h1::after{text-shadow:3px 0 rgba(255,0,60,.6);animation:gl 6.1s .7s infinite steps(1)}
+@keyframes gl{0%,93%,100%{opacity:0;transform:none}94%{opacity:1;transform:translate(4px,-2px);clip-path:inset(10% 0 60% 0)}96%{opacity:1;transform:translate(-5px,3px);clip-path:inset(55% 0 12% 0)}98%{opacity:1;transform:translate(2px,0);clip-path:inset(30% 0 40% 0)}}
+@keyframes flick{0%,100%{opacity:1}41%{opacity:1}42%{opacity:.35}43%{opacity:1}44%{opacity:.6}45%,87%{opacity:1}88%{opacity:.2}89%{opacity:.95}}
+#title .tStamp{display:inline-block;font:700 11px 'PT Mono',monospace;letter-spacing:.24em;color:#c9b38a;border:2px solid rgba(201,179,138,.55);padding:5px 10px;transform:rotate(-3deg);opacity:.8}
+#title .tSub{color:#b6bac2;margin:0 0 4px;font-size:14px;letter-spacing:.04em}
+#title .tTag{color:#7d828b;font-size:13px;margin:0;font-style:italic}
+#title .tMenu{width:min(320px,82vw);margin-top:22px}
+#title .btn{background:rgba(10,10,14,.55);position:relative;overflow:hidden;transition:background .15s,border-color .15s,transform .15s,letter-spacing .15s}
+#title .btn{justify-content:flex-start}#title .btn::after{margin-left:auto}#title .btn .cnt+*{margin:0}
+#title .btn em{font:400 11px 'PT Mono',monospace;color:var(--dim);margin-right:12px;font-style:normal}
+#title .btn:hover,#title .btn:focus-visible{background:rgba(224,36,47,.22);border-color:rgba(224,36,47,.7);transform:translateX(6px);letter-spacing:.07em}
+#title .btn:hover::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px);animation:scan .3s steps(3) infinite}
+@keyframes scan{to{transform:translateY(3px)}}
+#title .btn.primary{background:linear-gradient(90deg,#b5121d,#e0242f);border-color:#ff4b55;box-shadow:0 0 26px rgba(224,36,47,.35)}
+#title .btn.primary em{color:#ffd0d0}
+#title .cnt{margin-left:auto;margin-right:-8px;color:var(--dim);font-weight:500}
+#title .small{text-align:left}
+.tScan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.tGrain{position:absolute;inset:-50%;pointer-events:none;opacity:.07;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:3px 3px;animation:grain .5s steps(4) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-7%,4%)}50%{transform:translate(5%,-6%)}75%{transform:translate(-3%,7%)}}
+.tRec{position:absolute;top:calc(16px + var(--sat));right:18px;font:400 13px 'PT Mono',monospace;color:#e8e2d4;letter-spacing:.1em;text-shadow:0 0 6px #000;display:flex;align-items:center;gap:8px}
+.tRec i{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);animation:rec 1.2s infinite steps(2)}
+@keyframes rec{50%{opacity:0}}
+.tRadio{position:absolute;right:18px;bottom:calc(16px + var(--sab));max-width:min(380px,60vw);text-align:right;font:400 13px 'PT Mono',monospace;color:#9fc6e8;text-shadow:0 0 8px rgba(80,150,255,.5);min-height:36px}
+.tRadio b{display:block;font-size:10px;letter-spacing:.2em;color:#5d7e9b;margin-bottom:3px}
+.tRadio .cur{font-style:normal;animation:rec 1s infinite steps(2)}
+#tGhost{position:absolute;font:700 clamp(18px,3vw,30px) 'PT Mono',monospace;color:#ff2a35;letter-spacing:.3em;opacity:0;pointer-events:none;transition:opacity .08s;text-shadow:0 0 14px #f00;mix-blend-mode:screen}
+@media (orientation:portrait){#title{align-items:center;padding-top:12vh;justify-content:flex-start;background:linear-gradient(180deg,rgba(0,0,0,.8),rgba(0,0,0,.35) 60%,rgba(0,0,0,.8))}#title .tBox{text-align:center}#title .small{text-align:center}#title h1 span:last-child{margin-left:0}.tRadio{left:18px;right:18px;max-width:none;text-align:center}}
+@media (orientation:landscape) and (max-height:520px){#title h1{font-size:clamp(40px,9vh,70px);margin-bottom:6px}#title .tMenu{margin-top:10px;gap:5px}#title .btn{min-height:38px;padding:8px 14px;font-size:14px}#title .tTag,#title .small{display:none}}
+/* ===== panels ===== */
+.panel.wide{width:min(560px,94vw)}
+.tabs{display:flex;gap:4px;margin:0 0 8px;flex-wrap:wrap}
+.tabs button{flex:1;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--dim);font:600 13px Inter,sans-serif;padding:9px 8px;border-radius:10px;cursor:pointer;min-height:38px}
+.tabs button.on{background:var(--bone);color:#0a0a0c}
+.note{font-size:12px;color:var(--dim);padding:0 0 8px;line-height:1.45}
+.sl{display:flex;align-items:center;gap:8px}.sl output{width:28px;text-align:right;font:12px 'PT Mono',monospace;color:var(--dim)}
+.row .seg{flex-wrap:wrap;justify-content:flex-end}
+.keyl{border-top:1px solid var(--line);padding-top:10px;font-size:12.5px;color:#b3b7bf;line-height:1.7}.keyl p{margin:4px 0}
+kbd{font:11px 'PT Mono',monospace;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--bone)}
+.ab{font-size:14px;line-height:1.55;color:#c3c7cf;margin:0 0 10px}
+#about{background:rgba(0,0,0,.6);display:none;z-index:8}
+/* ===== case folder ===== */
+#case .folder{position:relative;width:min(560px,94vw);max-height:86vh;overflow:auto;background:linear-gradient(180deg,#c9b48a,#b9a274);color:#1f1a12;border-radius:4px 14px 10px 10px;padding:18px 18px 14px;text-align:left;box-shadow:0 20px 60px #000,inset 0 0 60px rgba(90,60,20,.35);font-family:'PT Serif',Georgia,serif}
+#case .fTab{position:absolute;top:0;left:22px;font:700 11px 'PT Mono',monospace;letter-spacing:.2em;background:#a88f5f;padding:3px 10px;border-radius:0 0 6px 6px;color:#3a2e1a}
+#case .fHead{display:flex;justify-content:space-between;align-items:flex-start;margin-top:10px;border-bottom:2px solid #3a2e1a;padding-bottom:8px}
+#case .fHead small{font:10px 'PT Mono',monospace;letter-spacing:.14em;color:#5a4a30}#case .fHead h2{margin:2px 0 0;font-size:22px}
+#case .fStamp{font:700 13px 'PT Mono',monospace;color:#9e1a1a;border:2px solid #9e1a1a;padding:3px 8px;transform:rotate(8deg);opacity:.75;letter-spacing:.18em}
+#case .fCnt{font:12px 'PT Mono',monospace;color:#4a3d27;margin:8px 0}
+.tabs.paper button{background:rgba(255,255,255,.18);border-color:rgba(58,46,26,.3);color:#3a2e1a;font-family:'PT Mono',monospace;font-size:12px}
+.tabs.paper button.on{background:#3a2e1a;color:#e9dcc0}
+#caseList .card{position:relative;background:#efe6d2;margin:8px 0;padding:10px 12px 10px;box-shadow:0 2px 6px rgba(0,0,0,.25);transform:rotate(-.3deg)}
+#caseList .card:nth-child(2n){transform:rotate(.4deg)}
+#caseList .card b{display:block;font-size:15px;margin:2px 0 3px}#caseList .card p{margin:0;font-size:14px;line-height:1.4;color:#3a3226}
+#caseList .card .tag{font:normal 10px 'PT Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7c6640}
+#caseList .card.lock{opacity:.45;filter:grayscale(1)}#caseList .card.lock b{color:#6d6556}
+#caseList .card.ded{background:#f3e3c9;border-left:4px solid #9e1a1a}
+#caseList .caseHint{font:12px 'PT Mono',monospace;color:#5a1a1a;margin:10px 0 0}
+#case .btn{background:#3a2e1a;color:#e9dcc0;border:0;width:100%;margin-top:12px;font-family:Inter,sans-serif}
+/* ===== toolbar ===== */
+#tools{position:fixed;right:calc(10px + env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:7px;z-index:4}
+#tools button{position:relative;width:calc(44px*var(--bs,1));height:calc(44px*var(--bs,1));border-radius:12px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--dim);display:grid;place-items:center;cursor:pointer;padding:0}
+#tools button svg{width:22px;height:22px;fill:currentColor}
+#tools button.on{color:#ffd27a;border-color:rgba(255,210,122,.5);box-shadow:0 0 10px rgba(255,190,90,.25)}
+#tools #tCam::after{content:attr(data-m);position:absolute;right:3px;bottom:1px;font:700 9px Inter,sans-serif;color:var(--bone)}
+#tools.foot button:not(#tPhone){display:none}
+#phBadge{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#fff;font:700 10px Inter,sans-serif;display:none;place-items:center;padding:0 4px}
+#phBadge:not(:empty){display:grid}
+body.cine #tools,body.cine #radioP{display:none!important}
+@media (orientation:portrait){#tools{top:calc(var(--top) + var(--sat) + 120px);transform:none}}
+#warn{right:calc(70px*var(--bs,1))}
+.b{transform:scale(var(--bs,1))}.b.on{transform:scale(calc(var(--bs,1)*.94))}
+/* ===== radio panel ===== */
+#radioP{position:fixed;left:50%;top:calc(var(--top) + var(--sat) + 10px);transform:translateX(-50%);width:min(330px,86vw);border-radius:14px;padding:10px 12px;display:none;z-index:5;font-family:'PT Mono',monospace}
+#radioP .rTop{display:flex;align-items:center;gap:10px}
+#radioP .rf{font-size:22px;color:#ffb46a;text-shadow:0 0 10px rgba(255,150,60,.6);min-width:92px}
+#radioP .rn{flex:1;font-size:12px;color:#c3c7cf;letter-spacing:.06em}
+#radioP .rt{font-size:12px;color:#9fc6e8;min-height:16px;margin:6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#radioP .rvT{height:4px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}#radioP .rv{height:100%;background:#ffb46a;width:50%}
+#radioP .rp{font-size:10px;color:var(--dim);margin-top:4px;letter-spacing:.1em}
+#radioP .rB{display:flex;gap:5px;margin-top:8px}
+#radioP button{flex:1;min-height:36px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--bone);font:600 12px Inter,sans-serif;cursor:pointer}
+#radioP .rTop button{flex:none;width:32px;min-height:30px}
+#radioP .rp::before{content:'● ПИТАНИЕ ВЫКЛ'}#radioP .rp.on::before{content:'● ПРИЁМ · [ ] волна · − = громкость';color:#7dffb0}
+/* ===== phone ===== */
+#phone{background:rgba(0,0,0,.45);display:none;z-index:8;padding:12px}
+.phF{width:min(340px,92vw);height:min(640px,88vh);background:#0c0e12;border:10px solid #1b1d22;border-radius:34px;box-shadow:0 20px 60px #000,inset 0 0 0 1px #333;display:flex;flex-direction:column;overflow:hidden;text-align:left}
+.phBar{display:flex;justify-content:space-between;font:11px 'PT Mono',monospace;color:#9aa;padding:8px 14px 4px}
+.phOp{color:#667}
+.phHd{display:flex;align-items:center;gap:8px;padding:4px 8px 8px;border-bottom:1px solid #1e2228}
+.phHd b{flex:1;font-size:16px}
+.phHd button{width:36px;height:36px;border-radius:10px;border:0;background:rgba(255,255,255,.06);color:var(--bone);font-size:18px;cursor:pointer}
+#phS{flex:1;overflow:auto;padding:10px 12px}
+.phNav{padding:8px;display:flex;justify-content:center}.phNav button{width:110px;height:6px;border-radius:3px;border:0;background:#555;cursor:pointer;padding:8px 0;background-clip:content-box}
+.phWid{background:linear-gradient(135deg,#1b2a3a,#121820);border-radius:18px;padding:14px;margin-bottom:14px;display:flex;flex-direction:column;gap:2px}
+.phWid b{font:300 38px Inter,sans-serif;letter-spacing:.02em}.phWid span{font-size:12px;color:#9aa6b3}
+.phGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px}
+.phApp{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;color:var(--bone);font:500 10.5px Inter,sans-serif;cursor:pointer;padding:0}
+.phApp i{font-style:normal;width:52px;height:52px;border-radius:15px;background:linear-gradient(160deg,#2a2f38,#171a20);display:grid;place-items:center;font-size:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.phApp:nth-child(6) i{background:linear-gradient(160deg,#6b1b1f,#2a0b0d)}
+.phB{position:absolute;top:-3px;right:6px;background:var(--red);color:#fff;border-radius:9px;font-size:10px;padding:1px 5px}
+.phMsg{background:#161a20;border-radius:12px;padding:9px 11px;margin-bottom:8px}.phMsg b{font-size:13px}.phMsg small{float:right;font:10px 'PT Mono',monospace;color:#778}.phMsg p{margin:4px 0 0;font-size:13px;line-height:1.4;color:#c3c7cf}
+.phMsg.bad{border:1px solid rgba(224,36,47,.5)}.phMsg.bad b{color:#ff6b6b}.phMsg.cur{border:1px solid rgba(87,230,192,.4)}
+.phE{font-size:12.5px;color:#8d929b;line-height:1.5}
+.phRow{display:flex;align-items:center;gap:12px;width:100%;background:#161a20;border:0;border-radius:12px;color:var(--bone);padding:12px;margin-bottom:6px;font:500 14px Inter,sans-serif;cursor:pointer;text-align:left}
+.phRow i{font-style:normal;width:30px;text-align:center}.phRow span{flex:1}.phRow em{font-style:normal;font-size:11px;color:#57e6c0}
+.phPics{display:grid;grid-template-columns:1fr 1fr;gap:8px}.phPics figure{margin:0}.phPics img{width:100%;border-radius:8px;display:block;background:#222}.phPics figcaption{font:10px 'PT Mono',monospace;color:#889;margin-top:3px}
+.phNote{background:#1d1b14;border-left:3px solid #c9a55a;padding:8px 10px;margin:0 0 6px;font-size:13px;line-height:1.4;color:#d8d0bb;border-radius:4px}
+.phMap{width:100%;border-radius:12px;display:block}
+.phBig{width:100%;min-height:52px;border-radius:14px;border:0;background:var(--red);color:#fff;font:700 15px Inter,sans-serif;margin-top:10px;cursor:pointer}
+/* ===== touch scrolling inside panels ===== */
+.panel,#phS,#case .folder{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+/* ===== dev panel, loading ===== */
+#devP{position:fixed;left:8px;bottom:8px;margin:0;z-index:20;display:none;pointer-events:none;font:11px/1.45 'PT Mono',monospace;color:#9f9;background:rgba(0,0,0,.65);padding:6px 9px;border-radius:6px;white-space:pre}
+#load .lT{font-family:'Rubik Wet Paint',serif;color:var(--red);font-size:40px;text-shadow:0 0 20px rgba(224,36,47,.5);animation:flick 4s infinite}
+#load .lTip{max-width:320px;text-align:center;line-height:1.5;color:#777;min-height:40px;padding:0 16px}
+#loadErr p{color:#e2a33a;max-width:320px;text-align:center}#loadErr button{display:block;margin:6px auto;font:700 14px Inter,sans-serif;background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 18px;cursor:pointer}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
@@ -133,42 +258,120 @@ input[type=range]{accent-color:var(--red);width:140px}
  <div class="grp"><div class="b glass" id="left"><svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8z"/></svg></div><div class="b glass" id="right"><svg viewBox="0 0 24 24"><path d="M9 4l9 8-9 8z"/></svg></div></div>
  <div class="grp"><div class="b glass" id="hb">РУЧН.</div><div class="b glass pedal" id="brake"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z" opacity=".9"/></svg>ТОРМОЗ</div><div class="b glass pedal" id="gas"><svg viewBox="0 0 24 24"><path d="M12 4l7 9h-4v7H9v-7H5z"/></svg>ГАЗ</div></div>
 </div>
-<div id="keys">стрелки / WASD · пробел — тормоз · Shift — ручник · E — действие · Esc — пауза</div>
+<div id="keys" style="display:none">стрелки / WASD · пробел — тормоз · Shift — ручник · E — действие · Esc — пауза</div>
 <div id="flash"></div><div id="black"></div>
 <div id="js"><img src="tex/face.jpg" alt=""></div>
 
 <div class="ov" id="title">
- <h1>НОЧНАЯ<br>СМЕНА</h1>
- <p>Северный район · 13 декабря · −23°</p>
- <p style="color:#7d828b;font-size:13px">Тот, кто сел к тебе, уже не выйдет.</p>
- <div class="menu">
-  <button class="btn primary glass" id="start">Выйти на смену</button>
-  <button class="btn glass" id="tSettings">Настройки</button>
-  <button class="btn glass" id="tCase">Дело №7</button>
-  <button class="btn glass" id="tEnds">Концовки <span id="found" style="margin-left:auto;margin-right:8px;color:var(--dim);font-weight:500"></span></button>
+ <div class="tScan"></div><div class="tGrain"></div>
+ <div id="tGhost"></div>
+ <div class="tRec"><i></i>REC <span id="tClock">13.12.2026  23:47:00</span></div>
+ <div class="tBox">
+  <div class="tStamp">ДЕЛО №7 · НЕ РАСКРЫТО</div>
+  <h1 data-t="НОЧНАЯ СМЕНА"><span>НОЧНАЯ</span><span>СМЕНА</span></h1>
+  <p class="tSub">Северный район · 13 декабря · −23° · метель</p>
+  <p class="tTag">Тот, кто сел к тебе, уже не выйдет.</p>
+  <div class="menu tMenu">
+   <button class="btn primary glass" id="start"><em>01</em>Выйти на смену</button>
+   <button class="btn glass" id="tCase"><em>02</em>Дело №7</button>
+   <button class="btn glass" id="tEnds"><em>03</em>Концовки <span id="found" class="cnt"></span></button>
+   <button class="btn glass" id="tSettings"><em>04</em>Настройки</button>
+   <button class="btn glass" id="tAbout"><em>05</em>Об игре</button>
+  </div>
+  <div class="small"><span class="warnb">Скримеры и громкие звуки.</span> Играй в наушниках и в темноте.</div>
  </div>
- <div class="small"><span class="warnb">Скримеры и громкие звуки.</span> Играй в наушниках и в темноте.</div>
+ <div class="tRadio"><b>📻 ЭФИР · 107.0</b><span id="tRadio"></span><i class="cur">▌</i></div>
 </div>
 
 <div class="ov" id="pause"><div class="panel glass">
  <h2><small>Пауза</small>Смена на паузе</h2>
  <div class="menu" style="width:100%;margin-top:6px">
   <button class="btn glass" id="pResume">Продолжить</button>
-  <button class="btn glass" id="pSettings">Настройки</button>
+  <button class="btn glass" id="pPhone">Телефон</button>
   <button class="btn glass" id="pCase">Дело №7</button>
+  <button class="btn glass" id="pSettings">Настройки</button>
   <button class="btn glass" id="pMenu">Начать заново</button>
+  <button class="btn glass" id="pTitle">В главное меню</button>
  </div></div></div>
-<div class="ov" id="settings"><div class="panel glass">
- <h2><small>Настройки</small>Картинка и звук</h2>
- <div class="row">Качество графики<div class="seg" id="qSeg"><button data-q="0">Низкое</button><button data-q="1">Среднее</button><button data-q="2">Высокое</button></div></div>
- <div class="row">Озвучка персонажей<div class="seg" id="vSeg"><button data-v="1">Вкл</button><button data-v="0">Выкл</button></div></div>
- <div class="row">Громкость<input type="range" id="vol" min="0" max="100" value="90"></div>
- <div class="row">Эффекты<div class="seg" id="fSeg"><button data-f="0">Чистые</button><button data-f="1">Кино</button></div></div>
- <div class="row">Зерно плёнки<div class="seg" id="gSeg"><button data-g="0">Нет</button><button data-g="1">Мало</button><button data-g="2">Много</button></div></div>
+<div class="ov" id="settings"><div class="panel glass wide">
+ <h2><small>Настройки</small>Смена под твои правила</h2>
+ <div class="tabs" id="setTabs"><button class="on" data-p="gfx">Графика</button><button data-p="snd">Звук</button><button data-p="ctl">Управление</button><button data-p="etc">Прочее</button></div>
+ <div class="spage" data-p="gfx">
+  <div class="row">Профиль качества<div class="seg" data-k="q"><button data-v="0">Низкое</button><button data-v="1">Среднее</button><button data-v="2">Высокое</button><button data-v="3">Ультра</button></div></div>
+  <div class="note" id="profNote"></div>
+  <div class="row">Эффекты<div class="seg" data-k="f"><button data-v="0">Чистые</button><button data-v="1">Кино</button></div></div>
+  <div class="row">Тени<div class="seg" data-k="sh"><button data-v="0">Выкл</button><button data-v="1">Низк.</button><button data-v="2">Сред.</button><button data-v="3">Выс.</button></div></div>
+  <div class="row">Снегопад<div class="seg" data-k="sn"><button data-v="0">Слабый</button><button data-v="1">Средний</button><button data-v="2">Густой</button><button data-v="3">Метель</button></div></div>
+  <div class="row">Дальность прорисовки<div class="seg" data-k="dd"><button data-v="0">Близко</button><button data-v="1">Средне</button><button data-v="2">Далеко</button><button data-v="3">Макс</button></div></div>
+  <div class="row">Свечение (bloom)<div class="seg" data-k="bl"><button data-v="0">Выкл</button><button data-v="1">Вкл</button></div></div>
+  <div class="row">Размытие в движении<div class="seg" data-k="mb"><button data-v="0">Выкл</button><button data-v="1">Вкл</button></div></div>
+  <div class="row">Живые зеркала<div class="seg" data-k="mr"><button data-v="0">Выкл</button><button data-v="1">Вкл</button></div></div>
+  <div class="row">Зерно плёнки<div class="seg" data-k="g"><button data-v="0">Нет</button><button data-v="1">Мало</button><button data-v="2">Много</button></div></div>
+  <div class="row">Авто-качество<div class="seg" data-k="aq"><button data-v="0">Выкл</button><button data-v="1">Вкл</button></div></div>
+ </div>
+ <div class="spage" data-p="snd" style="display:none">
+  <div class="row">Общая громкость<span class="sl"><input type="range" id="s_vol" min="0" max="100"><output></output></span></div>
+  <div class="row">Музыка и радио<span class="sl"><input type="range" id="s_mu" min="0" max="100"><output></output></span></div>
+  <div class="row">Эффекты<span class="sl"><input type="range" id="s_sfx" min="0" max="100"><output></output></span></div>
+  <div class="row">Окружение<span class="sl"><input type="range" id="s_amb" min="0" max="100"><output></output></span></div>
+  <div class="row">Голоса<span class="sl"><input type="range" id="s_vox" min="0" max="100"><output></output></span></div>
+  <div class="row">Озвучка персонажей<div class="seg" data-k="v"><button data-v="1">Вкл</button><button data-v="0">Выкл</button></div></div>
+ </div>
+ <div class="spage" data-p="ctl" style="display:none">
+  <div class="row">Камера по умолчанию<div class="seg" data-k="cam"><button data-v="0">Сверху</button><button data-v="1">Сзади</button><button data-v="2">Салон</button><button data-v="3">Осмотр</button></div></div>
+  <div class="row">Чувствительность обзора<span class="sl"><input type="range" id="s_look" min="1" max="10"><output></output></span></div>
+  <div class="row">Размер кнопок<div class="seg" data-k="btn"><button data-v="0">Мелкие</button><button data-v="1">Обычные</button><button data-v="2">Крупные</button></div></div>
+  <div class="row">Вибрация<div class="seg" data-k="vib"><button data-v="0">Выкл</button><button data-v="1">Вкл</button></div></div>
+  <div class="keyl"><b>Клавиатура</b>
+   <p><kbd>WASD</kbd>/<kbd>стрелки</kbd> руль и газ · <kbd>Пробел</kbd> тормоз · <kbd>Shift</kbd> ручник/бег · <kbd>E</kbd> действие</p>
+   <p><kbd>C</kbd> камера · <kbd>L</kbd> фары · <kbd>V</kbd> дворники · <kbd>H</kbd> печка · <kbd>R</kbd> рация</p>
+   <p><kbd>[</kbd> <kbd>]</kbd> волна · <kbd>-</kbd> <kbd>=</kbd> громкость рации · <kbd>P</kbd>/<kbd>Tab</kbd> телефон · <kbd>J</kbd> дело · <kbd>1–4</kbd> выбор · <kbd>Esc</kbd> пауза</p>
+   <p>Мышью или пальцем по экрану — осмотреться в салоне и в режиме осмотра.</p></div>
+ </div>
+ <div class="spage" data-p="etc" style="display:none">
+  <div class="row">Панель производительности<div class="seg" data-k="dev"><button data-v="0">Выкл</button><button data-v="1">Вкл</button></div></div>
+  <div class="note">Панель показывает FPS, время кадра, вызовы отрисовки, частицы и память. Клавиша <kbd>`</kbd> включает её во время игры.</div>
+ </div>
  <button class="btn glass" id="setBack" style="width:100%;margin-top:12px">Готово</button>
 </div></div>
-<div class="ov" id="case"><div class="panel glass"><h2><small>Улики</small>Дело №7</h2><div id="caseList"></div><button class="btn glass" id="caseBack" style="width:100%;margin-top:12px">Закрыть</button></div></div>
-<div class="ov" id="ends"><div class="panel glass"><h2><small>Концовки</small>Пять дорог из этой ночи</h2><div id="endList"></div><button class="btn glass" id="endsBack" style="width:100%;margin-top:12px">Закрыть</button></div></div>
+<div class="ov" id="case"><div class="folder">
+ <div class="fTab">ДЕЛО №7</div>
+ <div class="fHead"><div><small>УГОЛОВНЫЙ РОЗЫСК · СЕВЕРНЫЙ РАЙОН</small><h2>Дело №7 · «Седьмой»</h2></div><span class="fStamp">СЕКРЕТНО</span></div>
+ <div class="fCnt" id="caseCnt"></div>
+ <div class="tabs paper" id="caseTabs"></div>
+ <div id="caseList"></div>
+ <button class="btn" id="caseBack">Закрыть папку</button>
+</div></div>
+<div class="ov" id="ends"><div class="panel glass"><h2><small>Концовки</small>Семь дорог из этой ночи</h2><div id="endList"></div><button class="btn glass" id="endsBack" style="width:100%;margin-top:12px">Закрыть</button></div></div>
+<div class="ov" id="about"><div class="panel glass">
+ <h2><small>Об игре</small>Ночная смена · Дело №7</h2>
+ <p class="ab">Зимний хоррор о таксисте Серёге, который выходит в ночную смену 13 декабря. Город заметает, в рации — голос диспетчера Зины, а на заднем сиденье кто-то есть. Вози пассажиров, слушай эфир, собирай улики в папку дела №7 и реши, чем закончится эта ночь.</p>
+ <p class="ab"><b>Ресурсы:</b> текстуры — ambientCG (CC0); модели персонажей — Quaternius (CC0); звуки — Freesound (CC0); голоса — Piper TTS. Движок — three.js.</p>
+ <p class="ab">Все совпадения с реальными людьми случайны. Почти все.</p>
+ <button class="btn glass" id="aboutBack" style="width:100%;margin-top:12px">Закрыть</button>
+</div></div>
+
+<div id="tools">
+ <button id="tCam" title="Камера (C)" aria-label="Камера"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3v12H4zM12 9a4 4 0 100 8 4 4 0 000-8z"/></svg></button>
+ <button id="tLights" title="Фары (L)" aria-label="Фары"><svg viewBox="0 0 24 24"><path d="M11 6C6 6 3 9 3 12s3 6 8 6zM14 7h7M14 10h7M14 14h7M14 17h7" stroke="currentColor" stroke-width="2" fill="currentColor"/></svg></button>
+ <button id="tWip" title="Дворники (V)" aria-label="Дворники"><svg viewBox="0 0 24 24"><path d="M3 18C6 9 18 9 21 18" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 18 7 8" stroke="currentColor" stroke-width="2.4"/></svg></button>
+ <button id="tHeat" title="Печка (H)" aria-label="Печка"><svg viewBox="0 0 24 24"><path d="M7 20c-2-3 2-5 0-9M12 20c-2-3 2-5 0-9M17 20c-2-3 2-5 0-9M4 6h16" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+ <button id="tRad" title="Рация/радио (R)" aria-label="Радио"><svg viewBox="0 0 24 24"><path d="M3 9h18v11H3zM6 9l12-5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="14.5" r="2.5"/><path d="M14 13h5M14 16h5" stroke="currentColor" stroke-width="1.6"/></svg></button>
+ <button id="tPhone" title="Телефон (P)" aria-label="Телефон"><svg viewBox="0 0 24 24"><path d="M7 2h10v20H7zM10 19h4" fill="none" stroke="currentColor" stroke-width="2"/></svg><b id="phBadge"></b></button>
+</div>
+<div id="radioP" class="glass">
+ <div class="rTop"><span class="rf">— —</span><span class="rn"></span><button id="rX" aria-label="Закрыть">✕</button></div>
+ <div class="rt"></div>
+ <div class="rvT"><div class="rv"></div></div><div class="rp"></div>
+ <div class="rB"><button id="rPow">⏻</button><button id="rPrev">◀ волна</button><button id="rNext">волна ▶</button><button id="rVm">−</button><button id="rVp">+</button></div>
+</div>
+<div class="ov" id="phone"><div class="phF">
+ <div class="phBar"><span id="phTime">23:47</span><span class="phOp">ЗИНА-ТАКСИ · 2G</span><span id="phBat">71%</span></div>
+ <div class="phHd"><button id="phBack" aria-label="Назад">‹</button><b id="phTitle"></b><button id="phX" aria-label="Закрыть">✕</button></div>
+ <div id="phS"></div>
+ <div class="phNav"><button id="phHome" aria-label="Домой"></button></div>
+</div></div>
+<pre id="devP"></pre>
 
 <div class="ov" id="paper"><div class="pg">
  <div class="mast"><span>СЕВЕРНЫЙ ВЕСТНИК</span><span>14.12.2016</span></div>
@@ -186,9 +389,14 @@ input[type=range]{accent-color:var(--red);width:140px}
 13.12.2016 03:12 — Седьмой. Заводская, 13.<br>Пассажир: —<br>13.12.2017 03:12 — Седьмой. Заводская, 13.<br>13.12.2018 03:12 — Седьмой. Заводская, 13.<br>13.12.2019 03:12 — Седьмой. Заводская, 13.<br>13.12.2020 03:12 — Седьмой. Заводская, 13.<br>…<br>13.12.2025 03:12 — Седьмой. Заводская, 13.<br><b>13.12.2026 03:12 — Седьмой. Заводская, 13.</b><br><br><i>Почерк в каждой строке твой.</i>
 <button class="cbtn" id="logOk">ЗАКРЫТЬ</button></div></div>
 <div class="ov" id="end"><h2 id="endT"></h2><p id="endP"></p><div class="menu"><button class="btn primary glass" id="again"></button><button class="btn glass" id="endCase">Дело №7</button></div><div class="small" id="endS"></div></div>
-<div id="load"><div>загрузка кассеты…</div><div class="bar"><i id="loadBar"></i></div><div id="loadTxt"></div></div>
+<div id="load"><div class="lT">ДЕЛО №7</div><div>загрузка кассеты…</div><div class="bar"><i id="loadBar"></i></div><div id="loadTxt"></div><div class="lTip" id="loadTip">Совет: печка (H) оттаивает лобовое стекло, дворники (V) счищают снег.</div><div id="loadErr"></div></div>
+<script>(function(){var T=['Совет: печка (H) оттаивает лобовое стекло, дворники (V) счищают снег.','Совет: камера (C) переключает вид — сверху, сзади, из салона и осмотр.','Совет: в телефоне (P) — сообщения, заказы, навигатор и камера.','Совет: на 107.0 FM ночью кто-то читает числа. Запиши их.','Совет: три связи в деле №7 открывают новый ответ в финале.','Совет: не бери никого в сером.'],i=0,el=document.getElementById('loadTip');var iv=setInterval(function(){var l=document.getElementById('load');if(!l||l.style.display=='none'){clearInterval(iv);return}i=(i+1)%T.length;el.textContent=T[i]},3500);
+function fail(m){var l=document.getElementById('load'),e=document.getElementById('loadErr');if(!l||l.style.display=='none'||!e)return;e.innerHTML='';var p=document.createElement('p');p.textContent=m;var b=document.createElement('button');b.textContent='Перезагрузить';b.onclick=function(){location.reload()};e.append(p,b)}
+window.addEventListener('error',function(ev){fail('Ошибка загрузки: '+(ev.message||(ev.target&&ev.target.src)||'ресурс недоступен'))},true);
+setTimeout(function(){fail('Загрузка идёт слишком долго. Проверь соединение с интернетом.')},30000)})();</script>
 <script src="vo/vox.js"></script>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';

@@ -14,10 +14,10 @@ const EVD=[['mirror','Отражение','На заднем сиденье, р�
 let CASE={};try{CASE=JSON.parse(localStorage.getItem('ns_case')||'{}')}catch(e){}
 const evEl=$('#ev');
 function evidence(id){if(CASE[id]==2)return;const e=EVD.find(x=>x[0]==id);CASE[id]=2;try{localStorage.setItem('ns_case',JSON.stringify(CASE))}catch(_){}
- evEl.innerHTML='';const b=document.createElement('b');b.textContent='Улика: '+e[1];evEl.append(b,document.createTextNode(' · Дело №7'));evEl.classList.add('show');A.tape&&A.play('tape',.4,1.4);clearTimeout(evidence.t);evidence.t=setTimeout(()=>evEl.classList.remove('show'),3200)}
-function renderCase(){const L=$('#caseList');L.innerHTML='';EVD.forEach((e,i)=>{const ok=CASE[e[0]];const d=document.createElement('div');d.className='item'+(ok?'':' lock');const ic=document.createElement('div');ic.className='ic';ic.textContent=String(i+1).padStart(2,'0');const t=document.createElement('div');const b=document.createElement('b');b.textContent=ok?e[1]:'Не найдено';const p=document.createElement('p');p.textContent=ok?e[2]:'Улика ещё не найдена.';t.append(b,p);d.append(ic,t);L.append(d)})}
+ evEl.innerHTML='';const b=document.createElement('b');b.textContent=(e[3]=='show'?'Показания: ':e[3]=='per'?'Дело: ':'Улика: ')+e[1].replace(/^Показания: /,'');caseCheck();phNote(e[1]+' — '+e[2]);evEl.append(b,document.createTextNode(' · Дело №7'));evEl.classList.add('show');A.tape&&A.play('tape',.4,1.4);clearTimeout(evidence.t);evidence.t=setTimeout(()=>evEl.classList.remove('show'),3200)}
+function renderCase(){caseRender()}
 function renderEnds(){const L=$('#endList');L.innerHTML='';let f={};try{f=JSON.parse(localStorage.getItem('ns_end3')||'{}')}catch(e){}
- const H={loop:'Сдайся ему.',dawn:'Скажи правду тому, кто ждёт.',window:'Солги тому, кто ждёт.',driver:'Брось того, кто просил подождать.',silence:'Будь честен с голосом в рации.',ice:'Попроси прощения у той, что под льдом.'};
+ const H={loop:'Сдайся ему.',dawn:'Скажи правду тому, кто ждёт.',window:'Солги тому, кто ждёт.',driver:'Брось того, кто просил подождать.',silence:'Будь честен с голосом в рации.',ice:'Попроси прощения у той, что под льдом.',case:'Собери дело №7: найди три связи между уликами.'};
  Object.keys(ENDS).forEach((k,i)=>{const ok=f[k];const d=document.createElement('div');d.className='item'+(ok?'':' lock');const ic=document.createElement('div');ic.className='ic';ic.textContent=String(i+1);const t=document.createElement('div');const b=document.createElement('b');b.textContent=ok?ENDS[k][0]:'???';const p=document.createElement('p');p.textContent=ok?ENDS[k][1]:'Подсказка: '+H[k];t.append(b,p);d.append(ic,t);L.append(d)})}
 const inp={l:0,r:0,g:0,b:0,kl:0,kr:0,kg:0,kb:0,run:0,kshift:0},act={label:'',pressed:false},joy={x:0,y:0,id:null};
 /* --- async plumbing --- */
@@ -94,7 +94,7 @@ function stream(on,pool){streamOn=on;streamPool=pool;chatEl.style.display=on?'bl
 const near=(o,p,r=55)=>Math.hypot(o.x-p.x,o.y-p.y)<r;
 const spd=c=>Math.hypot(c.vx,c.vy);
 const toast=t=>{warnEl.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>{if(warnEl.textContent===t)warnEl.textContent=''},2200)};
-function pay(v){v=Math.round(v*(1-Math.min(.6,tip)));money+=v;if(v>0){A.ding();toast('+'+v+' ₽')}}
+function pay(v){v=Math.round(v*(1-Math.min(.6,tip)));money+=v;if(v>0){A.ding();toast('+'+v+' ₽');phMsg('900','Зачисление '+v+' ₽. Баланс: '+money.toLocaleString('ru-RU')+' ₽',true)}if(PH.cur){PH.orders.unshift(Object.assign(PH.cur,{fare:v,to:PH.cur.to||'—'}));PH.cur=null}}
 function mirrorScare(d=.9){mirrorScareT=d;A.sting();A.play('whoosh',.8);glitchT=.3;scare=Math.max(scare,.8)}
 async function jumpscare(){A.musStop(.15);A.hush(1);await wait(.85);const j=$('#js');j.style.display='block';A.scream();VO.stop();scare=1;shake=20;const t0=gtime;
  await until(()=>{const k=gtime-t0;const im=j.firstElementChild;im.style.transform=`translate(-50%,-50%) translate(${(Math.random()-.5)*60}px,${(Math.random()-.5)*60}px) scale(${1+k*.6})`;j.style.filter=Math.random()<.3?'invert(1) contrast(2)':'contrast(1.6) brightness(1.2)';return k>1});
@@ -110,12 +110,12 @@ async function backToCar(label='СЕСТЬ В МАШИНУ'){mayCar=true;ringTra
 async function goTo(p,c,obj,label,r=26){tg=[{p,c:c||'200,200,200'}];setObj(obj);if(label)await nearAct(p,label,r);else await until(()=>mode=='foot'&&near(man,p,r)&&!dying);tg=[]}
 async function pickup(pk,who,key,col){const h=npc[key];if(col){if(h.mats&&h.mats.Shirt)h.mats.Shirt.color.set(col);else if(h.g.children[2]&&h.g.children[2].material)h.g.children[2].material.color.set(col)}place(h,pk.x+18,pk.y-8);tg=[{p:pk,c:'245,197,24'}];setObj('Забери: '+who+' · '+pk.n);
  await until(()=>{if(mode!=='car')return false;if(near(player,pk,80)&&spd(player)>=70)toast('Притормози');return near(player,pk,80)&&spd(player)<70});
- tg=[];lock=1;await walkNPC(h,[{x:pk.x+18,y:pk.y-8},{x:player.x,y:player.y}],60);h.g.visible=false;A.door();lock=0}
+ tg=[];lock=1;await walkNPC(h,[{x:pk.x+18,y:pk.y-8},{x:player.x,y:player.y}],60);h.g.visible=false;A.door();lock=0;PH.cur={who,from:pk.n,t:clockStr(),type:SIDE.cur?SIDE.cur.type:'Заказ'}}
 async function driveTo(p,script,o={}){
- tg=[{p,c:'90,230,140'}];hitLines=o.hit||[];tip=0;if(o.chase){chase={t:o.chase,bust:0,from:o.from};spawnPolice()}
+ tg=[{p,c:'90,230,140'}];hitLines=o.hit||[];tip=0;if(o.chase){chase={t:o.chase,bust:0,from:o.from};spawnPolice()}if(PH.cur){PH.cur.to=p.n;if(o.chase)PH.cur.type='Срочный'}PH.curDist=Math.hypot(p.x-player.x,p.y-player.y)*1.3;let tg0=gtime;
  const sp=script?script():Promise.resolve();
  await until(()=>{if(chase&&(chase.t<=0||chase.bust>1.7)){say([['',chase.t<=0?'Не успели. «Ещё раз! Гони!»':'Прижали к обочине. «Ещё раз! Гони!»']],true);cur=null;player.x=chase.from.x;player.y=chase.from.y;player.vx=player.vy=player.av=0;player.a=0;chase.t=o.chase;chase.bust=0;spawnPolice()}
-  setObj(chase?('Вези: '+p.n+' · '+Math.ceil(chase.t)+' с'):('Вези: '+p.n));
+  if(o.timer){o.timer.t-=gtime-tg0;tg0=gtime}setObj(chase?('Вези: '+p.n+' · '+Math.ceil(chase.t)+' с'):o.timer?('Вези: '+p.n+' · '+(o.timer.t>0?Math.ceil(o.timer.t)+' с':'опаздываем')):('Вези: '+p.n));
   if(mode=='car'&&near(player,p,80)){if(spd(player)<70)return true;toast('Тормози у метки')}return false});
  tg=[];chase=null;police=null;setObj('');await sp;await until(()=>!talking());hitLines=[];
 }
@@ -126,7 +126,7 @@ const ghostOff=()=>{ghost.on=false;ghost.vis=false};
 /* ================= STORY ================= */
 async function story(){
  // ---------- PROLOGUE ----------
-A.mus('m_intro',.4,3);
+F.stage=0;A.mus('m_intro',.4,3);
  cineStart(0);shot(P.start.x,P.start.y,-1.2,420,380,P.start.x,P.start.y,0,1,true);shot(P.start.x,P.start.y,.9,120,60,P.start.x,P.start.y,8,.5);
  await talk([['','23:47. Северный район. Минус двадцать три.'],['','Ты просыпаешься за рулём. Мотор работает. Ты не помнишь, как сюда приехал.']]);
  shot(P.start.x,P.start.y,2.0,120,38,P.start.x,P.start.y,9,.7);await L('Серёга','Опять уснул... Сколько я тут стою?');
@@ -136,18 +136,19 @@ A.mus('m_intro',.4,3);
  else await talk([['Серёга','Работал. Всё нормально.'],['Зина','Ты всегда так говоришь. Каждую ночь одно и то же.']]);
  await L('Зина','Бар «Сугроб», клиент. И, Серёж... не бери сегодня никого в сером.');A.musStop(5);
  // ---------- M1: Виталя ----------
- await pickup(P.bar,'Виталя','pax','#6b4a30');passenger='pax';mirror='pax';
+ F.stage=1;await pickup(P.bar,'Виталя','pax','#6b4a30');passenger='pax';mirror='pax';
  await L('Виталя','О, шеф! Ленина, пять. Только это... быстро.');
  await driveTo(P.dom5,async()=>{await wait(4);await L('Виталя','Слышь, шеф. А ты давно в зеркало смотрел?');await L('Серёга','А что?');await L('Виталя','Глянь. Кто там сидит? Рядом со мной.');
   if(await choose(['Посмотреть в зеркало','Смотреть на дорогу'],1)==0){F.look++;mirrorScare(1.5);await wait(.9);await jumpscare();evidence('mirror');await wait(.4);await L('Виталя','ВИДЕЛ?! Скажи, что ты тоже видел!','bad');await L('Серёга','...Там пусто. Там никого нет.')}
   else{await L('Серёга','Я смотрю на дорогу.');await L('Виталя','Правильно. Не смотри. Он не любит, когда на него смотрят.')}
-  await wait(3);await L('Виталя','У нас в пятом доме лифт по ночам сам ездит. Вчера открылся на моём этаже. Пустой. Только снег на полу. И мокрые следы. Босые.')},{hit:['Э! Аккуратнее!','Шеф, я щас всё верну!','Ты права купил?']});
+  await wait(3);await L('Виталя','У нас в пятом доме лифт по ночам сам ездит. Вчера открылся на моём этаже. Пустой. Только снег на полу. И мокрые следы. Босые.');evidence('t_vit')},{hit:['Э! Аккуратнее!','Шеф, я щас всё верну!','Ты права купил?']});
  await L('Виталя','Шеф... не жди тут. И не оглядывайся, когда поедешь.');passenger=null;mirror='empty';pay(350);
  cineStart();place(npc.pax,player.x,player.y);place(ghostH,P.dom5.x-40,P.dom5.y-46,Math.PI/2);ghostH.g.visible=true;
  shot(P.dom5.x,P.dom5.y,1.9,110,45,P.dom5.x-20,P.dom5.y-20,14,1.2);
  await walkNPC(npc.pax,[{x:player.x,y:player.y},{x:P.dom5.x-30,y:P.dom5.y-40}],45);
  A.sting();glitchT=.4;ghostH.g.visible=false;npc.pax.g.visible=false;trail([{x:P.dom5.x-40,y:P.dom5.y-40},{x:P.dom5.x+30,y:P.dom5.y+120},{x:P.dom5.x+60,y:P.dom5.y+300}]);await wait(.8);cineEnd();
  app={x:1200,y:1640,trig:0};stalkOn=true;stalkT=50;
+ await sideOffer();F.stage=2;
  // ---------- M2: Дэнчик ----------
  await talk([['Зина','Седьмой, вокзал. Парень с телефоном, блогер. Везти в Больницу номер три. В заброшку.'],['Серёга','Ночью? В заброшку?'],['Зина','Деньги вперёд, Серёж. Деньги вперёд.']]);
  await pickup(P.vokzal,'Дэнчик','dench');passenger='dench';mirror='dench';stream(true,'ride');
@@ -167,7 +168,7 @@ A.mus('m_intro',.4,3);
  await L('Дэнчик','Чат, если я не вернусь... ставьте лайк. Шучу. Шучу же.');
  place(ghostH,P.hospDoor.x+30,P.hospDoor.y-5,Math.PI);ghostH.g.visible=true;await wait(.4);ghostH.g.visible=false;A.sting();glitchT=.5;
  await walkNPC(npc.dench,[{x:P.hospDoor.x,y:P.hospDoor.y+20},{x:P.hospDoor.x,y:P.hospDoor.y-12}],40);npc.dench.g.visible=false;cineEnd();
- await wait(3);chat('DENCHIK_IRL','...тут кто-то есть?..','#9146ff');await wait(2.5);chat('DENCHIK_IRL','он стоит у меня за спиной и дышит мне в','#9146ff');await wait(1);stream(false);
+ await wait(3);chat('DENCHIK_IRL','...тут кто-то есть?..','#9146ff');await wait(2.5);chat('DENCHIK_IRL','он стоит у меня за спиной и дышит мне в','#9146ff');await wait(1);stream(false);evidence('p_dench');
  await talk([['','Стрим оборвался. Тишина. Пять минут. Десять.'],['Зина','Седьмой... он не вернётся. Сходи за ним.']]);
  if(await choose(['Пойти за ним','Уехать отсюда'],1)==0){
   F.dench='searched';await leaveCar();await L('','Фонарь включён. Сзади щёлкает остывающий мотор.');
@@ -191,7 +192,7 @@ A.mus('m_intro',.4,3);
  evidence('cap');await talk([['Серёга','Моя шапка... Она же на мне.'],['','Где-то под снегом звонит телефон. Звонит. Звонит.']]);
  for(let i=0;i<3;i++){A.play('notify',1,.8);await wait(1.1)}
  await press('ОТВЕТИТЬ');A.radio();
- await talk([['Трубка','Не возвращайся в машину, Серёжа. Он уже сидит в ней.','bad'],['Серёга','Кто это?'],['Трубка','Это ты. Только позже.']]);
+ await talk([['Трубка','Не возвращайся в машину, Серёжа. Он уже сидит в ней.','bad'],['Серёга','Кто это?'],['Трубка','Это ты. Только позже.']]);evidence('r_call');
  if(await choose(['Вернуться к машине','Стоять и ждать'],0,8)==1){F.honest++;await talk([['','Ты стоишь. Минута. Две. Снег перестаёт падать — снежинки просто висят в воздухе.'],['','Фары такси мигают три раза. Сами.']]);mirrorScare(.6)}
  await backToCar();
  mirror='grey';A.hush(3);await wait(2.6);mirror='empty';
@@ -237,7 +238,7 @@ A.mus('m_intro',.4,3);
  await L('Санитар','В депо. К Михалычу, в будку сторожа. Он ждёт.');
  await driveTo(P.depot,async()=>{await wait(3);await L('Санитар','В шестнадцатом я тут работал. В ночь на четырнадцатое к нам привезли таксиста. Без документов. С инеем на ресницах.');
   await L('Санитар','Тёплый был, когда привезли. Через час остыл. А ещё через час — пропал с каталки.');
-  await L('Санитар','Нашли только следы на снегу. Босые. От морга до гаражей на Заводской.');await wait(1);
+  await L('Санитар','Нашли только следы на снегу. Босые. От морга до гаражей на Заводской.');evidence('t_san');await wait(1);
   await L('Санитар','Ты на него похож. Тебе не говорили?');
   if(await choose(['«Это был я?»','«Не говорили.»'],1)==0){F.honest++;await L('Серёга','Это... это был я?');await L('Санитар','Шапка у тебя такая же. И пальцы такие же синие.')}else{await L('Серёга','Не говорили.');await L('Санитар','Скажут ещё.')}},{hit:['Тише.','Аккуратно, шеф.']});
  await L('Санитар','Подожди тут. Я быстро.');passenger=null;mirror='empty';pay(600);
@@ -253,7 +254,8 @@ A.mus('m_intro',.4,3);
  state='card';$('#log').style.display='flex';await until(()=>state=='play');
  evidence('log');await talk([['Серёга','Это мой почерк. Каждый год. Это мой почерк.']]);A.die&&A.thud();glitchT=.8;await wait(.6);await jumpscare();await L('Человек в сером','Сегодня три двенадцать. Не опаздывай, Седьмой.','bad');
  checkpoint={x:man.x,y:man.y,a:man.a};setGhost(3560,2420,{spd:55});
- await backToCar();ghostOff();
+ await backToCar();ghostOff();F.stage=3;
+ await sideOffer();
  // ---------- M3b: Встречная ----------
  await L('Зина','Седьмой... Площадь, клиент. Только не гони. Метель.','radio');
  tg=[{p:P.square,c:'90,230,140'}];setObj('Вези себя на площадь');
@@ -296,7 +298,7 @@ A.mus('m_intro',.4,3);
  await pickup(P.dom2,'Баба Валя','gran');passenger='gran';mirror='empty';
  await talk([['Баба Валя','Здравствуй, Серёженька.'],['Серёга','Мы... знакомы?']]);
  await driveTo(P.cemGate,async()=>{await wait(3);await L('Баба Валя','На кладбище, сынок. К внучку. У него сегодня день.');
-  await L('Баба Валя','Он тоже таксовал. Седьмой номер. Уехал в такую же ночь и не вернулся. Гроб хоронили пустой.');
+  await L('Баба Валя','Он тоже таксовал. Седьмой номер. Уехал в такую же ночь и не вернулся. Гроб хоронили пустой.');evidence('t_gran');
   await L('Баба Валя','Ты почему в зеркало не смотришь, Серёженька? Посмотри.');A.sting();glitchT=.4;
   await L('Серёга','...Вас нет в зеркале.');
   await L('Баба Валя','А тебя нет в окнах, сынок. Я каждую ночь смотрю. Тебя нигде нет. Это ты, Серёженька?','bad');
@@ -313,14 +315,15 @@ A.mus('m_intro',.4,3);
  state='card';$('#grave').style.display='flex';await until(()=>state=='play');
  evidence('grave');await talk([['Серёга','Волков Сергей. Восемьдесят девятый...'],['Серёга','Это моё лицо. Это же моё лицо.']]);await wait(.8);await jumpscare();await L('Человек в сером','Наконец-то ты посмотрел.');
  checkpoint={x:man.x,y:man.y,a:man.a};setGhost(1650,2260,{spd:54});
- await backToCar();ghostOff();
+ await backToCar();ghostOff();F.stage=4;
+ await sideOffer();
  // ---------- M4b: Лена ----------
  await talk([['Зина','Седьмой... Ленина, пять. Девушка. Просит отвезти к Лесному пруду.'],['Зина','Она сказала, ты знаешь, кто она.','radio'],['Серёга','Ленина, пять... Там, где лифт с мокрыми следами.']]);
  await pickup(P.dom5,'Девушка','lena');passenger='lena';mirror='lena';
  await L('Лена','Привет, Серёжа. Ты не изменился. Печку включишь? Мне так холодно.');
  await driveTo(P.pondRoad,async()=>{await wait(3);await L('Серёга','Мы знакомы?');
   await L('Лена','Ты обещал заехать за мной в полночь. Тринадцатого. Я ждала на пруду, у нашего места. Долго ждала.');
-  await L('Лена','Лёд был тонкий. А ты всё не ехал. Я пошла тебе навстречу. Прямо по льду.');
+  await L('Лена','Лёд был тонкий. А ты всё не ехал. Я пошла тебе навстречу. Прямо по льду.');evidence('t_lena');
   A.sting();glitchT=.4;mirror='wet';await wait(2.5);
   await L('','С её волос капает вода. На заднем сиденье — лужа. Она замерзает прямо на глазах.');
   if(await choose(['«Лена... ты утонула?»','Молчать и ехать'],1)==0){F.honest++;await L('Серёга','Лена... Ты утонула. Ты же утонула.');await L('Лена','А ты не приехал. Мы оба не дожили до утра, Серёжа.')}
@@ -346,13 +349,13 @@ A.mus('m_intro',.4,3);
  checkpoint={x:man.x,y:man.y,a:man.a};setGhost(P.hole.x,P.hole.y,{spd:60});
  await backToCar();ghostOff();
  // ---------- M5: Нервный + погоня ----------
- await wait(6);A.play('static',1.2,.8,1.2);glitchT=.8;scare=1;await L('Зина','ОНА ТЕБЯ НЕ ЖДЁТ. ОНА ТЕБЯ НЕ ЖДЁТ.','bad');await wait(1.5);
+ F.stage=5;await wait(6);A.play('static',1.2,.8,1.2);glitchT=.8;scare=1;await L('Зина','ОНА ТЕБЯ НЕ ЖДЁТ. ОНА ТЕБЯ НЕ ЖДЁТ.','bad');await wait(1.5);
  await talk([['Зина','Серёжа?.. Серёжа, это ты?.. Ответь мне...','radio'],['Зина','...Седьмой. Ларёк у Мира, семь. Срочный.']]);
  await pickup(P.kiosk,'Нервный','pax','#3d4a3a');passenger='pax';mirror='pax';
  await L('Нервный','Гони! На вокзал! Быстро, быстро!');
  await driveTo(P.vokzal,async()=>{await wait(3);await L('Нервный','Не смотри в зеркало. Слышишь? Только не смотри в зеркало.');
   await L('Нервный','Он сел вместе со мной. Ты что, не видишь? Он сидит рядом!');mirror='grey';A.sting();glitchT=.5;await wait(3);mirror='pax';
-  await L('Нервный','Десять лет назад он сел к таксисту на Заводской. Таксиста так и не нашли.');
+  await L('Нервный','Десять лет назад он сел к таксисту на Заводской. Таксиста так и не нашли.');evidence('t_nerv');
   await L('Нервный','А он с тех пор катается. Ему нужен водитель. Ему всегда нужен водитель.')},{chase:95,from:P.kiosk,hit:['Не тормози!!','Они нас прижмут!']});
  await L('Нервный','Держи газету. Там всё про тебя. Возьмёшь?');
  if(await choose(['Взять газету','Выбросить в окно'],0)==0){F.paper=true;evidence('paper');passenger=null;mirror='empty';pay(2500);state='card';$('#paper').style.display='flex';await until(()=>state=='play');F.honest++}
@@ -378,7 +381,7 @@ A.mus('m_intro',.4,3);
  await talk([['','Ты моргнул. На часах 02:58. Ты стоишь у площади и не помнишь дороги.'],['','На пассажирском сиденье — снег. И отпечаток ладони на стекле. С твоей стороны.']]);
  await L('Зина','Седьмой... четырнадцать минут. Четырнадцать минут до трёх двенадцати.','radio');
  // ---------- M7: Финал ----------
- await L('Зина','Седьмой. Заводская, тринадцать. Тебя ждут.','bad');
+ F.stage=6;phMsg('Неизвестный','03:12. Заводская, 13. Не опаздывай.');await L('Зина','Седьмой. Заводская, тринадцать. Тебя ждут.','bad');
  tg=[{p:P.z13,c:'255,60,60'}];setObj('Заводская, 13');
  await wait(4);A.sting();await L('','В зеркале — фигура. Она бежит за машиной. Она не отстаёт.','bad');
  {const fx=Math.cos(player.a),fy=Math.sin(player.a);setGhost(player.x-fx*380,player.y-fy*380,{car:true,spd:150,catchMode:'car'})}
@@ -397,9 +400,9 @@ A.mus('m_intro',.4,3);
  await L('Человек в сером','Каждую ночь одних и тех же. Виталя. Баба Валя. Мальчик с телефоном. Мне нужен водитель.');
  await L('Человек в сером',F.fled?'А Виталю ты сбил и уехал. Совсем как я когда-то.':'Ты вышел к Витале. Посмотрел. Ты не такой, как я.');
  const opts=F.dench=='left'?['«Возьми мальчика с телефоном.»','«Нет. Я никуда не поеду.»']:['«Нет. Я никуда не поеду.»','«Ладно. Поехали.»'];
- if(F.lena)opts.push('«Отвези меня к Лене.»');
- const c=await choose(opts,F.dench=='left'?1:0,10);cineEnd();
- if(c==2)return endIce();
+ if(F.lena)opts.push('«Отвези меня к Лене.»');const lenaI=F.lena?opts.length-1:-1;let caseI=-1;if(caseScore()>=3){opts.push('«Дело №7. Я знаю, что случилось.»');caseI=opts.length-1}
+ const c=await choose(opts,F.dench=='left'?1:0,caseI>=0?14:10);if(c===caseI){cineEnd(1);return endCase()}cineEnd();
+ if(c===lenaI)return endIce();
  if(F.dench=='left'&&c==0)return endNewDriver();
  if(F.dench!='left'&&c==1)return endLoop();
  await L('Человек в сером','Тогда беги, Седьмой.');
@@ -467,36 +470,40 @@ function resetWorld(){
 }
 function newGame(){
  gen++;W8.length=0;walkers.length=0;resetWorld();Q=[];cur=null;VO.stop();money=0;gmin=23*60+47;gtime=0;dawn=0;dawnOn=0;snowStop=0;lock=0;battery=100;stamina=1;mode='car';passenger=null;mirror='empty';tg=[];app=null;
- Object.assign(F,{honest:0,look:0,dench:null,told:false,paper:false,lena:0,fled:false});mayCar=false;leashArm=false;yardLock=false;for(const u of HUN){u.on=false;u.spd=46;u.h.g.visible=false}dieH(npc.pax,false);camera.near=20;camera.updateProjectionMatrix();A.musStop(1);stalkOn=false;stalkT=40;hT=40;for(const l of blackLamps)lampOff(l,false);blackLamps=[];
+ Object.assign(F,{honest:0,look:0,dench:null,told:false,paper:false,lena:0,fled:false,stage:0});sysReset();mayCar=false;leashArm=false;yardLock=false;for(const u of HUN){u.on=false;u.spd=46;u.h.g.visible=false}dieH(npc.pax,false);camera.near=20;camera.updateProjectionMatrix();A.musStop(1);stalkOn=false;stalkT=40;hT=40;for(const l of blackLamps)lampOff(l,false);blackLamps=[];
  ghostOff();dying=false;endWanted=null;chase=null;stream(false);setAct('');chEl.style.display='none';for(const k in npc)npc[k].g.visible=false;g13light.material.opacity=0;
  for(const b of B)if(b.gran){b.granW.visible=true;b.granG.material.opacity=.5}
- cam.x=player.x;cam.y=player.y;A.reset();setCtl();$('#topR').style.display='flex';cineEnd();$('#black').style.opacity=0;$('#black').textContent='';state='play';
+ cam.x=player.x;cam.y=player.y;A.reset();WX.forced=-1;camera.clearViewOffset();CAMM.init=false;setCtl();$('#topR').style.display='flex';$('#keys').style.display=coarse?'none':'block';setTimeout(()=>$('#keys').style.display='none',25000);cineEnd();$('#black').style.opacity=0;$('#black').textContent='';state='play';
  story().catch(e=>{if(!(e instanceof Abort))console.error(e)});
 }
-function titleAudio(){if(state!='title')return;A.init();A.mus('m_menu',.5,3);A.set('dogs',.32);A.set('wind',.28)}
+function titleAudio(){if(state!='title')return;A.init();A.vols();A.mus('m_menu',.5,3);A.set('dogs',.26);A.set('wind',.34,.9)}
 addEventListener('pointerdown',titleAudio);addEventListener('keydown',titleAudio);
 (function sub(){setTimeout(()=>{if(state=='title'&&A.on){const j=$('#js');j.style.display='block';j.style.opacity=.13;A.play('whoosh',.35);if(Math.random()<.5)A.play(Math.random()<.5?'dogbark':'howl',.3,.9,8);setTimeout(()=>{j.style.display='none';j.style.opacity=''},90)}sub()},14000+Math.random()*12000)})();
-$('#start').onclick=()=>{A.init();applyQS();A.musStop(1.5);A.set('dogs',0);$('#title').style.display='none';newGame();last=performance.now()};
+$('#start').onclick=()=>{A.init();applyQS();A.musStop(1.5);A.set('dogs',0);$('#title').style.display='none';newGame();last=performance.now()};$('#keys').style.display='none';
 let prevState='title',menuFrom=null;
 const showOv=(id,on)=>$('#'+id).style.display=on?'flex':'none';
 function pauseGame(){if(state!='play')return;prevState=state;state='pause';showOv('pause',1);if(A.on)A.c.suspend();VO.stop()}
 function resumeGame(){showOv('pause',0);state='play';last=performance.now();if(A.on)A.c.resume()}
 $('#pauseBtn').onclick=pauseGame;$('#pResume').onclick=resumeGame;
 $('#pMenu').onclick=()=>{showOv('pause',0);if(A.on)A.c.resume();newGame();last=performance.now()};
-const openSub=(id,from)=>{menuFrom=from;showOv(from,0);if(id=='case')renderCase();if(id=='ends')renderEnds();if(id=='settings')syncSet();showOv(id,1)};
-const closeSub=id=>{showOv(id,0);showOv(menuFrom,1)};
+let subId=null;const openSub=(id,from)=>{menuFrom=from;subId=id;if(from)showOv(from,0);else if(state=='play'){state='sub';VO.stop()}if(id=='case')renderCase();if(id=='ends')renderEnds();if(id=='settings')syncSet();showOv(id,1)};
+const closeSub=id=>{showOv(id,0);subId=null;if(menuFrom)showOv(menuFrom,1);else if(state=='sub'){state='play';last=performance.now()}};
 $('#pSettings').onclick=()=>openSub('settings','pause');$('#pCase').onclick=()=>openSub('case','pause');
 $('#tSettings').onclick=()=>openSub('settings','title');$('#tCase').onclick=()=>openSub('case','title');$('#tEnds').onclick=()=>openSub('ends','title');$('#endCase').onclick=()=>openSub('case','end');
 $('#setBack').onclick=()=>closeSub('settings');$('#caseBack').onclick=()=>closeSub('case');$('#endsBack').onclick=()=>closeSub('ends');
-function syncSet(){for(const[seg,k]of[['qSeg','q'],['vSeg','v'],['gSeg','g'],['fSeg','f']])for(const b of $('#'+seg).children)b.classList.toggle('on',+b.dataset[k]==+QS[k]);$('#vol').value=QS.vol}
-for(const[seg,k]of[['qSeg','q'],['vSeg','v'],['gSeg','g'],['fSeg','f']])$('#'+seg).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;QS[k]=+b.dataset[k];saveQS();syncSet();applyQS()});
-$('#vol').oninput=e=>{QS.vol=+e.target.value;saveQS();applyQS()};
-function applyQS(){VO.on=!!QS.v;safeSurf(!QS.f);if(A.on&&A.m)A.m.gain.value=QS.vol/100;const sh=QS.q>0&&QS.f==1;if(renderer.shadowMap.enabled!==sh||hlL.castShadow!==sh){renderer.shadowMap.enabled=sh;hlL.castShadow=sh;torch.castShadow=sh;scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}})}resize()}
-addEventListener('keydown',e=>{if(e.code=='Escape'){if(state=='play')pauseGame();else if(state=='pause')resumeGame()}});
+const SLK=['vol','mu','sfx','amb','vox','look'];
+function syncSet(){for(const sg of document.querySelectorAll('#settings .seg[data-k]')){const k=sg.dataset.k;for(const b of sg.children)b.classList.toggle('on',+b.dataset.v==+QS[k])}
+ for(const k of SLK){const el=$('#s_'+k);if(el){el.value=QS[k];const o=el.nextElementSibling;if(o&&o.tagName=='OUTPUT')o.textContent=QS[k]}}
+ const pf=PROF[QS.q],custom=Object.keys(pf).some(k=>pf[k]!=QS[k]);$('#profNote').textContent=custom?'Профиль изменён вручную':'Профиль: '+['Низкое','Среднее','Высокое','Ультра'][QS.q]}
+for(const sg of document.querySelectorAll('#settings .seg[data-k]'))sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=sg.dataset.k,v=+b.dataset.v;QS[k]=v;if(k=='q'){Object.assign(QS,PROF[v]);if(IS_MOB&&v<2)QS.mr=0;AQ.lvl=0}if(k=='cam'){CAMM.m=v;CAMM.init=false}saveQS();syncSet();applyQS();if(A.on)A.click()});
+for(const k of SLK){const el=$('#s_'+k);if(el)el.oninput=e=>{QS[k]=+e.target.value;saveQS();syncSet();applyQS()}}
+for(const b of document.querySelectorAll('#setTabs button'))b.onclick=()=>{for(const x of document.querySelectorAll('#setTabs button'))x.classList.toggle('on',x===b);for(const pg of document.querySelectorAll('#settings .spage'))pg.style.display=pg.dataset.p==b.dataset.p?'block':'none';if(A.on)A.click()};
+function applyQS(){VO.on=!!QS.v;safeSurf(!QS.f);if(A.on)A.vols();setShadows(QS.f==1&&AQ.lvl<5?QS.sh:0);CAMM.m=QS.cam;document.documentElement.style.setProperty('--bs',[.82,1,1.2][QS.btn]);devShow();resize()}
+addEventListener('keydown',e=>{if(e.code=='Escape'){if(state=='sub'&&subId)closeSub(subId);else if(state=='play')pauseGame();else if(state=='pause')resumeGame()}});
 $('#again').onclick=()=>{$('#end').style.display='none';newGame();last=performance.now()};
 VO.on=!!QS.v;safeSurf(!QS.f);
 for(const id of['paper','grave','log'])$('#'+id+'Ok').onclick=()=>{$('#'+id).style.display='none';state='play'};
-try{const f=JSON.parse(localStorage.getItem('ns_end3')||'{}');$('#found').textContent=Object.keys(f).length+' / 5'}catch(e){}
+try{const f=JSON.parse(localStorage.getItem('ns_end3')||'{}');$('#found').textContent=Object.keys(f).length+' / '+Object.keys(ENDS).length}catch(e){}
 const coarse=matchMedia('(pointer:coarse)').matches;if(!coarse)$('#ctl').style.display='none';else $('#keys').style.display='none';
 for(const[id,k]of[['left','l'],['right','r'],['gas','g'],['brake','b'],['run','run'],['hb','hb']]){const el=$('#'+id);
  const on=e=>{e.preventDefault();inp[k]=1;el.classList.add('on')},off=()=>{inp[k]=0;el.classList.remove('on')};
@@ -506,7 +513,7 @@ for(const[id,k]of[['left','l'],['right','r'],['gas','g'],['brake','b'],['run','r
  jz.addEventListener('pointermove',e=>{if(e.pointerId!==joy.id)return;let dx=e.clientX-joy.cx,dy=e.clientY-joy.cy;const d=Math.hypot(dx,dy),m=50;if(d>m){dx*=m/d;dy*=m/d}joy.x=dx/m;joy.y=dy/m;kn.style.transform=`translate(${dx}px,${dy}px)`});
  const up=e=>{if(e.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=0;kn.style.transform='';jb.style.display='none'};jz.addEventListener('pointerup',up);jz.addEventListener('pointercancel',up)}
 const km={ArrowLeft:'kl',KeyA:'kl',ArrowRight:'kr',KeyD:'kr',ArrowUp:'kg',KeyW:'kg',ArrowDown:'kb',KeyS:'kb',Space:'kb',ShiftLeft:'kshift'};
-addEventListener('keydown',e=>{if(km[e.code]){inp[km[e.code]]=1;e.preventDefault()}if((e.code=='KeyE'||e.code=='Enter')&&act.label)act.pressed=true;if(chEl.style.display=='flex'&&(e.code=='Digit1'||e.code=='Digit2'))chEl.children[+e.key-1]?.dispatchEvent(new Event('pointerdown'))});
+addEventListener('keydown',e=>{if(km[e.code]){inp[km[e.code]]=1;e.preventDefault()}if((e.code=='KeyE'||e.code=='Enter')&&act.label)act.pressed=true;if(chEl.style.display=='flex'&&/^Digit[1-4]$/.test(e.code)){const b=chEl.children[+e.code.slice(5)-1];if(b&&b.tagName=='BUTTON')b.dispatchEvent(new Event('pointerdown'))}});
 addEventListener('keyup',e=>{if(km[e.code])inp[km[e.code]]=0});
 addEventListener('contextmenu',e=>e.preventDefault());
 function setCtl(){const f=mode=='foot';$('#ctl').style.display=f||!coarse?'none':'flex';$('#jz').style.display=f&&coarse?'block':'none';$('#run').style.display=f&&coarse?'block':'none';
@@ -525,7 +532,7 @@ function snowPuff(x,y,vx,vy,k=1){parts.push({x,y,z:1,vx:vx*.25+(R()-.5)*70,vy:vy
 function snowChunk(x,y,vx,vy,e){const a=R()*TAU,sp=40+R()*120*e;parts.push({x:x+(R()-.5)*10,y:y+(R()-.5)*10,z:3+R()*4,vx:vx*.45+Math.cos(a)*sp,vy:vy*.45+Math.sin(a)*sp,vz:60+R()*140*e,l:1.2+R()*.8,t:'c'})}
 const PAXN={lena:()=>'Лена',san:()=>'Санитар',pax:()=>chase?'Нервный':'Виталя',dench:()=>'Дэнчик',gran:()=>'Баба Валя'};
 function impact(imp,px,py,src){
- if(imp<70)return;sparks(px,py,Math.min(30,imp/12|0),imp*.8);shake=Math.max(shake,Math.min(14,imp/28));A.crash(imp);
+ if(imp<70)return;sparks(px,py,Math.min(30,imp/12|0),imp*.8);shake=Math.max(shake,Math.min(14,imp/28));A.crash(imp);if(src=='p'){vehBump(Math.min(14,imp/30));if(QS.vib&&navigator.vibrate&&imp>120)try{navigator.vibrate(Math.min(120,imp/4|0))}catch(e){}}
  if(src=='p'&&passenger&&hitLines.length&&imp>120&&hitCd<=0){hitCd=3;tip+=.12;const it={who:(PAXN[passenger]||(()=>''))(),text:hitLines[(R()*hitLines.length)|0]};if(cur)Q.unshift(cur);Q.unshift(it);cur=null}
 }
 let latA=0;
@@ -550,7 +557,7 @@ function update(dt){
  for(const c of police?[player,police]:[player]){const fx=Math.cos(c.a),fy=Math.sin(c.a),s=spd(c);const w=[[c.x-fx*14-fy*9,c.y-fy*14+fx*9],[c.x-fx*14+fy*9,c.y-fy*14-fx*9]];
   if(!c.rw||s<=12)c.rw=w;else for(let i=0;i<2;i++)if(Math.hypot(w[i][0]-c.rw[i][0],w[i][1]-c.rw[i][1])>5){addTrack(c.rw[i][0],c.rw[i][1],w[i][0],w[i][1],4.5,c.road?.35:1);c.rw[i]=w[i]}
   if((!c.road&&s>90&&R()<.8)||c.slip>140){const k=R()<.5?0:1;snowPuff(w[k][0],w[k][1],-c.vx,-c.vy,c.road?.5:1)}
-  for(const m of moundsNear(c.x,c.y)){if(m.h<.3)continue;const d=Math.hypot(m.x-c.x,m.y-c.y);if(d<m.r+12){const e=clamp(s/250,.2,1);m.h=Math.max(.18,m.h-.55-e*.3);setMound(m);for(let n=0;n<14+e*26;n++)snowChunk(m.x,m.y,c.vx,c.vy,e);c.vx*=.86;c.vy*=.86;shake=Math.max(shake,2+e*4);A.play('steps',.7,.55+R()*.2,.5)}}}
+  for(const m of moundsNear(c.x,c.y)){if(m.h<.3)continue;const d=Math.hypot(m.x-c.x,m.y-c.y);if(d<m.r+12){const e=clamp(s/250,.2,1);m.h=Math.max(.18,m.h-.55-e*.3);setMound(m);for(let n=0;n<14+e*26;n++)snowChunk(m.x,m.y,c.vx,c.vy,e);c.vx*=.86;c.vy*=.86;shake=Math.max(shake,2+e*4);if(c===player)vehBump(6+e*8);A.play('steps',.7,.55+R()*.2,.5)}}}
  // on foot: joystick, screen-relative
  if(foot&&!dying&&!lock){let jx=joy.x+((inp.kr?1:0)-(inp.kl?1:0)),jy=joy.y+((inp.kb?1:0)-(inp.kg?1:0));const m=Math.min(1,Math.hypot(jx,jy));
   const running=(inp.run||inp.kshift)&&stamina>.05&&m>.35;stamina=clamp(stamina+(running?-dt*.3:dt*.18),0,1);
@@ -583,13 +590,14 @@ function update(dt){
   fear=Math.max(fear,clamp(1-d/300,0,1));if(!lit)grNear=grNear?Math.min(grNear,d):d;if(d<14)caught()}
  if(ghost.on&&ghost.vis&&ghost.hunt&&!ghost.frozen){const d=Math.hypot((foot?man:player).x-ghost.x,(foot?man:player).y-ghost.y);grNear=grNear?Math.min(grNear,d):d}
  if(ghost.carT){ghost.carT-=dt;if(ghost.carT<=0){ghost.carT=0;ghost.car=false;ghostOff();A.play('whoosh',.8);toast('Отстал...')}}
- if(state=='play'&&mode=='car'&&stalkOn&&!cine.on&&!chase&&!ghost.on&&!talking()&&!app){hT-=dt;if(hT<=0){hT=28+R()*30;const e=(R()*8)|0,fx=Math.cos(player.a),fy=Math.sin(player.a);
+ if(state=='play'&&mode=='car'&&stalkOn&&!cine.on&&!chase&&!ghost.on&&!talking()&&!app&&chEl.style.display!='flex'){hT-=dt;if(hT<=0){hT=32+Math.random()*34;const e=evPick(),fx=Math.cos(player.a),fy=Math.sin(player.a);
   if(e==0){A.knock();shake=5;say([['','Стук по крыше. Три раза. Ты едешь один.']])}
   else if(e==1){A.radio();glitchT=.3;say([['Зина','...Седьмой... ты не один в машине...','radio']])}
   else if(e==2&&!passenger){const m0=mirror;mirror='grey';A.sting();setTimeout(()=>{if(mirror=='grey')mirror=m0},650)}
   else if(e==5||e==6){const d=380;setGhost(player.x-fx*d,player.y-fy*d,{car:true,spd:140,catchMode:'car'});ghost.carT=22;A.play('growl',.8);mirrorScare(.5);toast('В зеркале — он. Бежит за машиной. Гони!')}
   else if(e==7){A.play('scrape',.9);shake=6;say([['','Кто-то ведёт ногтями по двери. Снаружи. На полном ходу.']])}
   else if(e==3){let k=0;for(const l of liveLamps){const dx=l.x-player.x,dy=l.y-player.y,dd=Math.hypot(dx,dy);if(dd<650&&dx*fx+dy*fy>0&&!l.off){const t=k++*180;setTimeout(()=>{if(!blackLamps.includes(l))lampOff(l)},t);setTimeout(()=>{if(!blackLamps.includes(l))lampOff(l,false)},5000+t)}}A.play('buzz',.7,.6,.5)}
+  else if(e>=8)evRun(e);
   else{const x=player.x+fx*320,y=player.y+fy*320;trail([{x:x-fy*140,y:y+fx*140},{x:x+fy*140,y:y-fx*140}],9);A.play('whisper',.6,.9,2)}}}
  if(stalkOn&&!app&&mode=='car'&&!cine.on&&!chase&&state=='play'&&spd(player)>60){stalkT-=dt;if(stalkT<=0){stalkT=45+R()*45;const fx=Math.cos(player.a),fy=Math.sin(player.a),sd=R()<.5?-1:1,x=player.x+fx*340-fy*sd*70,y=player.y+fy*340+fx*sd*70;if(!inBld(x,y,20)){app={x,y,trig:0};trail([{x:x-fy*sd*120,y:y+fx*sd*120},{x,y}],9)}}}
  if(app&&mode=='car'){const d=Math.hypot(player.x-app.x,player.y-app.y),ang=Math.abs(wrapA(Math.atan2(app.y-player.y,app.x-player.x)-player.a));if(d<300&&ang<.5)app.trig+=dt;if(d<110||app.trig>.45){A.sting();glitchT=.4;scare=.9;app=null}}
@@ -605,8 +613,8 @@ function update(dt){
  shake=Math.max(0,shake-dt*30);glitchT-=dt;scare=Math.max(0,scare-dt*.8);mirrorScareT-=dt;if(dawnOn)dawn=Math.min(1,dawn+dt/9);
  pendV+=(-14*pend-1.6*pendV+latA*.0035)*dt;pend+=pendV*dt;
  if(streamOn){streamT-=dt;if(streamT<=0){streamT=streamPool=='phone'?.35+R()*.5:.7+R()*1.2;const pool=POOL[streamPool]||POOL.ride;chat(NICK[(R()*NICK.length)|0],pool[(R()*pool.length)|0])}}
- tickW();dlgUpd(dt);
- A.upd({gr:grNear,car:player,foot,sir:police?Math.hypot(player.x-police.x,player.y-police.y):0,fear:Math.max(fear,scare*.6),night:1-dawn,talk:!!cur},dt);
+ sysUpdate(dt);tickW();dlgUpd(dt);
+ A.upd({gr:grNear,car:player,foot,sir:police?Math.hypot(player.x-police.x,player.y-police.y):0,fear:Math.max(fear,scare*.6),night:1-dawn,talk:!!cur,rpm:VEH.rpm,storm:WX.storm},dt);
 }
 async function caught(){dying=true;await jumpscare().catch(()=>{});
  if(ghost.catchMode=='car'){const fx=Math.cos(player.a),fy=Math.sin(player.a);ghost.x=player.x-fx*420;ghost.y=player.y-fy*420;player.vx*=.2;player.vy*=.2;say([['','Он отпустил. Пока.']],true);cur=null;dying=false;return}
