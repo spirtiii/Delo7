@@ -4,7 +4,7 @@ await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]);
 const PROF=[{sh:0,bl:0,sn:0,dd:0,mr:0,mb:0},{sh:1,bl:1,sn:1,dd:1,mr:1,mb:0},{sh:2,bl:1,sn:2,dd:2,mr:1,mb:0},{sh:3,bl:1,sn:3,dd:3,mr:1,mb:1}];
 const IS_MOB=matchMedia('(pointer:coarse)').matches;
 const QS=(()=>{let s={};try{s=JSON.parse(localStorage.getItem('ns_q')||'{}')}catch(e){}const mob=IS_MOB;const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
- const o=Object.assign({q:mob?1:2,v:1,vol:90,g:1,f:(ios||mob)?0:1,mu:80,sfx:100,amb:85,vox:100,aq:1,dev:0,cam:0,btn:1,look:5,vib:1},s);if((ios||mob)&&!s.fx9){o.f=0;o.fx9=1}
+ const o=Object.assign({q:mob?1:2,v:1,vol:90,g:1,f:(ios||mob)?0:1,mu:80,sfx:100,amb:85,vox:100,aq:1,dev:0,cam:0,btn:1,look:5,vib:1,fs:1},s);if((ios||mob)&&!s.fx9){o.f=0;o.fx9=1}
  o.q=clamp(o.q|0,0,3);if(s.sh===undefined){Object.assign(o,PROF[o.q]);if(o.f!=1)o.sh=0;if(mob&&o.q<2)o.mr=0}return o})();
 const saveQS=()=>{try{localStorage.setItem('ns_q',JSON.stringify(QS))}catch(e){}};
 {const lb=document.getElementById('loadBar'),lt=document.getElementById('loadTxt');THREE.DefaultLoadingManager.onProgress=(u,a,b)=>{lb.style.width=(a/b*100|0)+'%';lt.textContent='текстуры '+a+' / '+b}}

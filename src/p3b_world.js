@@ -240,7 +240,7 @@ const TRF=[];
  const pool=new THREE.Mesh(glowG,basic(0xffe6c0,{map:radTex,transparent:true,opacity:.3,blending:ADD,depthWrite:false}));pool.scale.set(70,1,44);pool.position.set(110,.9,0);bg.add(pool);
  const inner=new THREE.Mesh(glowG,basic(0xffd890,{map:radTex,transparent:true,opacity:.22,blending:ADD,depthWrite:false}));inner.scale.set(80,1,30);inner.position.set(0,.9,0);bg.add(inner);
  bg.visible=false;scene.add(bg);
- TRF.push({car:mkCar(-9999,-9999,0,{m:3,max:220}),m:{g:bg},on:false,bus:true,sp:0,lane:0,hor:1,dir:1,turnT:0,stun:0,honk:0,stopT:0});
+ TRF.push({car:mkCar(-9999,-9999,0,{m:3,max:220,co:[-44,-29,-14.5,0,14.5,29,44],cr:13}),m:{g:bg},on:false,bus:true,sp:0,lane:0,hor:1,dir:1,turnT:0,stun:0,honk:0,stopT:0});
 }
 const PEDS=[{h:char('Male_LongSleeve',{colors:{Shirt:0x26282e,Pants:0x18191c,Hair:0x1a1a1a,Skin:0xc9b4a0},fb:{coat:0x26282e}}),on:false,x:0,y:0,a:0,t:0,wait:0},
  {h:char('Female_Alternative',{h:16.5,colors:{Jacket:0x3b2a2a,LightJacket:0x4a3a36,Hair:0x2a1c14,HairBase:0x2a1c14,Pants:0x1e1e24,Shirt:0x40404a},fb:{coat:0x3b2a2a}}),on:false,x:0,y:0,a:0,t:0,wait:0}];

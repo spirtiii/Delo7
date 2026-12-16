@@ -35,6 +35,7 @@ function render3D(now,dt){
  // talking heads
  if(cur&&TALK[cur.who]){const h=TALK[cur.who]();if(h&&h.head){if(h.mixer){h.head.rotation.x+=Math.sin(now/110)*.12;h.head.rotation.y+=Math.sin(now/420)*.15}}}
  ghostH.frozen=!!(ghost.vis&&ghost.frozen);
+ evTick3(dt,now);
  shaftIM.visible=camera.position.y>70;
  lampSortT-=dt;if(lampSortT<=0){lampSortT=.3;const fc=foot?man:player.x<-1000?cam:player;lampNear=liveLamps.slice().sort((a,b)=>(a.x-fc.x)**2+(a.y-fc.y)**2-((b.x-fc.x)**2+(b.y-fc.y)**2)).slice(0,5)}
  lampL.forEach((s,i)=>{const l=lampNear[i];if(!l||l.off||i>=[3,4,5,5][QS.q]){s.intensity=0;return}s.position.set(l.lx,LT-3,l.lz);s.target.position.set(l.lx,0,l.lz);
@@ -80,18 +81,19 @@ function render3D(now,dt){
   if(CK.g.visible){ckT-=dt;if(ckT<=0){ckT=1/12;ckDraw(spd(player)*.3,VEH.rpm,VEH.gear,VEH.fuel,VEH.temp,VEH.odo,{lights:VEH.lights,wip:VEH.wip,heat:VEH.heat,check:VEH.check});const st=radStation().s;ckRadio(RAD.on,RAD.f,st?st.n:'',radTxt(),RAD.sig)}}}hemi.intensity=.8+1.6*dawn;hemi.color.copy(HS).lerp(HD,dawn);renderer.toneMappingExposure=1.25+.2*dawn;
  const sc=Math.max(scare,glitchT>0?.6:0,fear*.5,mirrorScareT>0?.5:0);
  const useMir=carUI&&state=='play'&&EF.mr();if(useMir){const mw=Math.min(150,Wd*.34);MIR.w=Math.round(mw);MIR.h=38;MIR.x=Math.round(Wd/2-mw/2);MIR.y=8;if((mirN++)%(QS.q>=3?2:3)==0)mirRender()}else MIR.ok=false;
- if(!QS.f){fxo.style.display='block';renderer.setRenderTarget(null);renderer.render(scene,camera);if(useMir)mirBlit();if(PH.snap)phCapture();
+ const rcam=EVX.back&&mode=='car'&&state=='play'?backCamSet():(EVX.back=false,camera);
+ if(!QS.f){fxo.style.display='block';renderer.setRenderTarget(null);renderer.render(scene,rcam);if(EVX.back)backCapture();if(useMir)mirBlit();if(PH.snap)phCapture();
   const gv=[0,.09,.17][QS.g]*(foot?1.4:1)+sc*.15;fxG.style.opacity=gv;fxG.style.transform=`translate(${(Math.random()*64|0)-32}px,${(Math.random()*64|0)-32}px)`;fxR.style.opacity=Math.min(1,sc*1.3);
   hud(now,marks,carUI,topB,dashB,cm);return}
  fxo.style.display='none';
  // render + bloom + post
- renderer.setRenderTarget(rt);renderer.render(scene,camera);
+ renderer.setRenderTarget(rt);renderer.render(scene,rcam);
  const blo=EF.bl();if(blo){brightM.uniforms.tD.value=rt.texture;fsPass(brightM,bA);
  blurM.uniforms.tD.value=bA.texture;blurM.uniforms.dir.value.set(1/bA.width,0);fsPass(blurM,bB);
  blurM.uniforms.tD.value=bB.texture;blurM.uniforms.dir.value.set(0,1/bA.height);fsPass(blurM,bA)}else{renderer.setRenderTarget(bA);renderer.clear()}
  postM.uniforms.uT.value=now/1000;postM.uniforms.uS.value=sc;postM.uniforms.uV.value=foot&&!cine.on?1:0;postM.uniforms.uG.value=[0,.03,.065][QS.g]*(foot?1.5:1)+sc*.08;postM.uniforms.uB.value=blo?.55:0;
  postM.uniforms.uM.value=EF.mb()&&!title&&!cine.on&&!foot?clamp((spd(player)-120)/900,0,1)*(cm==0?.012:.03):0;postM.uniforms.uC.value.set(.5,cm==0?.5:.58);
- fsPass(postM,null);if(useMir)mirBlit();if(PH.snap)phCapture();
+ fsPass(postM,null);if(EVX.back)backCapture();if(useMir)mirBlit();if(PH.snap)phCapture();
  hud(now,marks,carUI,topB,dashB,cm);
 }
 /* ================= HUD ================= */
@@ -213,5 +215,5 @@ let dbgK=1,lastRaw=performance.now();function frame(now){const rdt=Math.max(0,(n
  try{render3D(now,dt)}catch(e){console.error(e)}aqTick(rdt);devTick(rdt);requestAnimationFrame(frame)}
 resetWorld();titleScene();
 $('#load').remove();requestAnimationFrame(frame);
-window.__g={get k(){return{CK,pM,camera,CAMM,VEH,QS,RAD,PH,WX,AQ,MIR,TRF,scene,renderer}},get s(){return{state,mode,gtime,player,man,cam,money,tg:tg.map(t=>[t.p.x,t.p.y,t.p.n]),ghost,act:act.label,cur:cur&&cur.text,qn:Q.length,choice:chEl.style.display=='flex',F,cine:cine.on}},
+window.__g={get k(){return{CK,pM,camera,CAMM,VEH,QS,RAD,PH,WX,AQ,MIR,TRF,scene,renderer,EVX,SC,evRun3,stream,denchInside,FS,man,ghost,scDraw}},get s(){return{state,mode,gtime,player,man,cam,money,tg:tg.map(t=>[t.p.x,t.p.y,t.p.n]),ghost,act:act.label,cur:cur&&cur.text,qn:Q.length,choice:chEl.style.display=='flex',F,cine:cine.on}},
  tp(x,y){if(mode=='car'){player.x=x;player.y=y;player.vx=player.vy=0}else{man.x=x;man.y=y}},press(){act.pressed=true},skip(){VO.stop();cur=null},pick(i){chEl.children[i]?.dispatchEvent(new Event('pointerdown'))},P,speed(k){dbgK=k},voice(v){VO.on=v},cam(x,y,a,d,h,lh){cineStart();shot(x,y,a,d,h,x,y,lh||10,1,true)},dbg(){exitCar();setGhost(player.x+110,player.y,{hunt:false});ghost.a=Math.PI;place(npc.gran,player.x+75,player.y-18,Math.PI);place(npc.dench,player.x+75,player.y+18,Math.PI);place(npc.san,player.x+95,player.y-35,Math.PI)}};

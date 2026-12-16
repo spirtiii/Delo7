@@ -89,7 +89,7 @@ const POOL={
 };
 function chat(u,t,c){const p=document.createElement('p');const i=document.createElement('i');i.style.color=c||NC[u.length%NC.length];i.textContent=u+': ';p.append(i,document.createTextNode(t));msgsEl.append(p);while(msgsEl.children.length>12)msgsEl.firstChild.remove()}
 function donate(u,a,t){donEl.innerHTML='';const b=document.createElement('b');b.textContent=u+' · '+a+' ₽';donEl.append(b,document.createTextNode(t));donEl.style.display='block';A.don();chat(u,t,'#ffd84d');clearTimeout(donate.t);donate.t=setTimeout(()=>donEl.style.display='none',4200)}
-function stream(on,pool){streamOn=on;streamPool=pool;chatEl.style.display=on?'block':'none';if(on)$('#chat .hd').innerHTML='<b>● LIVE</b> DENCHIK_IRL · <span>'+(pool=='phone'||pool=='lost'?1:312)+'</span> зрителей'}
+function stream(on,pool){streamOn=on;streamPool=pool;chatEl.style.display=on?'block':'none';if(on){$('#chat .hd').innerHTML='<b>● LIVE</b> DENCHIK_IRL · <span id="svc">'+(pool=='phone'?1:pool=='lost'?0:312)+'</span> зрителей';msgsEl.innerHTML=''}scStart(on,pool)}
 /* --- helpers --- */
 const near=(o,p,r=55)=>Math.hypot(o.x-p.x,o.y-p.y)<r;
 const spd=c=>Math.hypot(c.vx,c.vy);
@@ -156,7 +156,7 @@ F.stage=0;A.mus('m_intro',.4,3);
  await driveTo(P.hospGate,async()=>{await wait(3);await L('Дэнчик','Водила, поздоровайся с чатом! Нет? Ну ладно, он стесняется.');await wait(1);
   await L('Дэнчик','Короче. Больница номер три. Закрыли в шестнадцатом. Говорят, там до сих пор кто-то ходит. Высокий. В сером пальто.');
   donate('ghost_7',500,'спроси водилу почему у него нет отражения');await wait(1.5);await L('Дэнчик','Ха, донат! «Спроси водилу, почему у него нет отражения». Чат, вы больные.');
-  await L('Дэнчик','...Стоп. Реально. Камера тебя не видит. Пустое сиденье и руль сам крутится.');
+  SC.ev='seat';await L('Дэнчик','...Стоп. Реально. Камера тебя не видит. Пустое сиденье и руль сам крутится.');SC.ev=null;SC.flash=.25;
   if(await choose(['«Камера глючит. Холодно.»','«Может, меня тут и нет.»'],0)==1){F.honest++;await L('Серёга','Может, меня тут и нет, пацан.');await L('Дэнчик','...Чат, мне не смешно.')}else await L('Серёга','Камера глючит. Холодно.');
   await wait(2);donate('taxi_7_serega',7,'ТЫ УЖЕ ПРИЕХАЛ')},{hit:['Чат, он нас убьёт!','Водила, полегче!','Это в клип!']});
  await L('Дэнчик','Всё, я внутрь. Подожди меня пять минут, ладно? Не уезжай.');passenger=null;mirror='empty';pay(1200);stream(true,'inside');
@@ -168,7 +168,7 @@ F.stage=0;A.mus('m_intro',.4,3);
  await L('Дэнчик','Чат, если я не вернусь... ставьте лайк. Шучу. Шучу же.');
  place(ghostH,P.hospDoor.x+30,P.hospDoor.y-5,Math.PI);ghostH.g.visible=true;await wait(.4);ghostH.g.visible=false;A.sting();glitchT=.5;
  await walkNPC(npc.dench,[{x:P.hospDoor.x,y:P.hospDoor.y+20},{x:P.hospDoor.x,y:P.hospDoor.y-12}],40);npc.dench.g.visible=false;cineEnd();
- await wait(3);chat('DENCHIK_IRL','...тут кто-то есть?..','#9146ff');await wait(2.5);chat('DENCHIK_IRL','он стоит у меня за спиной и дышит мне в','#9146ff');await wait(1);stream(false);evidence('p_dench');
+ await denchInside();stream(false);evidence('p_dench');
  await talk([['','Стрим оборвался. Тишина. Пять минут. Десять.'],['Зина','Седьмой... он не вернётся. Сходи за ним.']]);
  if(await choose(['Пойти за ним','Уехать отсюда'],1)==0){
   F.dench='searched';await leaveCar();await L('','Фонарь включён. Сзади щёлкает остывающий мотор.');
@@ -180,7 +180,7 @@ F.stage=0;A.mus('m_intro',.4,3);
   await L('Серёга','Твою мать... твою мать...');await wait(1);mirror='dench';mirrorScare(1.6);await wait(1.7);mirror='empty';
   await L('','На заднем сиденье никого. Только мокрые следы. И телефон, который всё ещё пишет.');
  }else{F.dench='left';await talk([['Серёга','Нет. Нет. Я туда не пойду.'],['Зина','Ты его бросил, Седьмой. Он это запомнит.','radio']]);
-  await wait(2);stream(true,'lost');chat('DENCHIK_IRL','водила ты где','#9146ff');await wait(2);chat('DENCHIK_IRL','тут темно и кто-то держит меня за руку','#9146ff');await wait(2.5);chat('DENCHIK_IRL','он говорит ты следующий','#9146ff');await wait(2);stream(false);mirrorScare(.8)}
+  await wait(2);stream(true,'lost');chat('DENCHIK_IRL','водила ты где','#9146ff');await wait(2);chat('DENCHIK_IRL','тут темно и кто-то держит меня за руку','#9146ff');SC.flash=.7;A.play('breath',.4);await wait(2.5);chat('DENCHIK_IRL','он говорит ты следующий','#9146ff');await wait(2);stream(false);mirrorScare(.8)}
  // ---------- M2b: Звонок с твоего номера ----------
  await wait(5);
  await talk([['Зина','Седьмой... тут вызов. Гаражи на Заводской, первый ряд.'],['Зина','Серёж. Номер, с которого звонят... Это твой домашний.','radio'],['Серёга','У меня нет домашнего, Зин. Уже десять лет нет.'],['Зина','Я знаю. Я знаю, Серёжа.','radio']]);
@@ -590,7 +590,7 @@ function update(dt){
   fear=Math.max(fear,clamp(1-d/300,0,1));if(!lit)grNear=grNear?Math.min(grNear,d):d;if(d<14)caught()}
  if(ghost.on&&ghost.vis&&ghost.hunt&&!ghost.frozen){const d=Math.hypot((foot?man:player).x-ghost.x,(foot?man:player).y-ghost.y);grNear=grNear?Math.min(grNear,d):d}
  if(ghost.carT){ghost.carT-=dt;if(ghost.carT<=0){ghost.carT=0;ghost.car=false;ghostOff();A.play('whoosh',.8);toast('Отстал...')}}
- if(state=='play'&&mode=='car'&&stalkOn&&!cine.on&&!chase&&!ghost.on&&!talking()&&!app&&chEl.style.display!='flex'){hT-=dt;if(hT<=0){hT=32+Math.random()*34;const e=evPick(),fx=Math.cos(player.a),fy=Math.sin(player.a);
+ if(state=='play'&&mode=='car'&&stalkOn&&!cine.on&&!chase&&!ghost.on&&!talking()&&!app&&chEl.style.display!='flex'){hT-=dt;if(hT<=0){hT=Math.random()<.22?9+Math.random()*8:Math.random()<.2?70+Math.random()*40:26+Math.random()*40;const e=evPick(),fx=Math.cos(player.a),fy=Math.sin(player.a);
   if(e==0){A.knock();shake=5;say([['','Стук по крыше. Три раза. Ты едешь один.']])}
   else if(e==1){A.radio();glitchT=.3;say([['Зина','...Седьмой... ты не один в машине...','radio']])}
   else if(e==2&&!passenger){const m0=mirror;mirror='grey';A.sting();setTimeout(()=>{if(mirror=='grey')mirror=m0},650)}
@@ -612,7 +612,7 @@ function update(dt){
  cam.x=lerp(cam.x,lx,Math.min(1,3.2*dt));cam.y=lerp(cam.y,ly,Math.min(1,3.2*dt));
  shake=Math.max(0,shake-dt*30);glitchT-=dt;scare=Math.max(0,scare-dt*.8);mirrorScareT-=dt;if(dawnOn)dawn=Math.min(1,dawn+dt/9);
  pendV+=(-14*pend-1.6*pendV+latA*.0035)*dt;pend+=pendV*dt;
- if(streamOn){streamT-=dt;if(streamT<=0){streamT=streamPool=='phone'?.35+R()*.5:.7+R()*1.2;const pool=POOL[streamPool]||POOL.ride;chat(NICK[(R()*NICK.length)|0],pool[(R()*pool.length)|0])}}
+ if(streamOn)scTick(dt);
  sysUpdate(dt);tickW();dlgUpd(dt);
  A.upd({gr:grNear,car:player,foot,sir:police?Math.hypot(player.x-police.x,player.y-police.y):0,fear:Math.max(fear,scare*.6),night:1-dawn,talk:!!cur,rpm:VEH.rpm,storm:WX.storm},dt);
 }

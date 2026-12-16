@@ -235,9 +235,9 @@ async function sideOffer(){if(SIDE.done>=3)return;const pool=SIDE.pool.filter(p=
  pay(fare);SIDE.cur=null}
 /* ---------- random events v2: weighted, never the same twice in a row, aware of story stage ---------- */
 const EVH=[];const SMSU=['ты опять не посмотрел в зеркало','03:12','не вози его','он сидит сзади. не оборачивайся','почему ты не приехал за мной','Седьмой, ответь','ты уже приехал'];
-function evPick(){const st=F.stage||0;const W={0:3,1:3,2:passenger?0:2,3:2,4:2,5:st>=2?2:0,7:2,8:3,9:3,10:st>=1?2:0,11:PEDS[0].h&&!SIDE.cur?2:0,12:2,13:st>=2?1.5:0,14:2};
+function evPick(){const st=F.stage||0;const W={0:3,1:3,2:passenger?0:2,3:2,4:2,5:st>=2?2:0,7:2,8:3,9:3,10:st>=1?2:0,11:PEDS[0].h&&!SIDE.cur?2:0,12:2,13:st>=2?1.5:0,14:2,15:st>=1&&!passenger?2.5:0,16:camMode()==2&&!passenger?4:0,17:st>=2?2:0,18:2,19:2};
  for(const e of EVH.slice(-3))W[e]=0;let tot=0;for(const k in W)tot+=W[k];let r=Math.random()*tot;for(const k in W){r-=W[k];if(r<=0){EVH.push(+k);if(EVH.length>6)EVH.shift();return +k}}return 0}
-function evRun(e){const fx=Math.cos(player.a),fy=Math.sin(player.a);
+function evRun(e){if(e>=15)return evRun3(e);const fx=Math.cos(player.a),fy=Math.sin(player.a);
  if(e==8){const was=RAD.on;radBuild();if(!RAD.built)return;RAD.f=107;radSetOn(true);RAD.auto=was?0:9;A.play('whisper',.5,.8,3);say([['','Радио включается само. На 107.0 женский голос считает: «семь... три... один... два...»']])}
  else if(e==9){phMsg('Неизвестный',SMSU[(Math.random()*SMSU.length)|0])}
  else if(e==10){NAV.ghost={x:P.z13.x,y:P.z13.y,t:9};A.play('notify',.5,.7);toast('Навигатор: новый маршрут — Заводская, 13')}
@@ -264,7 +264,7 @@ function trfUpdate(dt){const want=state=='play'&&!cine.on&&!ghost.on&&!HUN.some(
   chk(player.x,player.y,22);if(mode=='foot')chk(man.x,man.y,20);for(const o of TRF)if(o!==t&&o.on)chk(o.car.x,o.car.y,20);
   if(t.bus&&!t.stopT){for(const s of STOPS){if(s===t.lastStop)continue;const dx=s.x-c.x,dy=s.y-c.y,ah=dx*fx+dy*fy,lt=-dx*fy+dy*fx;if(ah>10&&ah<70&&Math.abs(lt)<70&&Math.abs(lt)>35&&Math.sign(lt)==1){t.stopT=5;t.lastStop=s}}}
   if(t.stopT>0){t.stopT-=dt;block=Math.min(block,1)}
-  let tgt=t.sp*(block<1e9?clamp((block-38)/80,0,1):1);if(t.stun>0){t.stun-=dt;tgt=0}
+  let tgt=t.sp*(block<1e9?clamp((block-(t.bus?72:38))/80,0,1):1);if(t.stun>0){t.stun-=dt;tgt=0}
   t.v=lerp(t.v||0,tgt,Math.min(1,dt*(tgt<t.v?3.5:1.2)));
   if(block<70&&player.x>-1e3&&t.v<10&&Math.hypot(player.x-c.x,player.y-c.y)<140){t.honk-=dt;if(t.honk<=0){t.honk=3+Math.random()*3;A.horn(clamp(.18-d/1500,.03,.16),0,.4+Math.random()*.4)}}
   const mv=t.v*dt;
@@ -283,6 +283,9 @@ function trfUpdate(dt){const want=state=='play'&&!cine.on&&!ghost.on&&!HUN.some(
      t.turn={p0:{x:c.x,y:c.y},p1,p2,u:0,len:back*1.6,hor:nhor,c:ahead,dir:nd2}}}}
   c.vx=Math.cos(c.a)*t.v;c.vy=Math.sin(c.a)*t.v;
   if(mode=='car'){const[ii,ix,iy]=collideCars(player,c);if(ii>0){impact(ii,ix,iy,'p');t.stun=2.5;t.honk=0}}
+  if(police){const[pi]=collideCars(police,c);if(pi>0)t.stun=2}
+  for(const o of TRF)if(o!==t&&o.on&&o.car!==c){const[oi]=collideCars(c,o.car);if(oi>0){t.stun=Math.max(t.stun,1.2);o.stun=Math.max(o.stun,1.2)}}
+  if(mode=='foot'&&t.v>60&&Math.hypot(man.x-c.x,man.y-c.y)<(t.bus?60:32)){const[hit]=collideCars({x:man.x,y:man.y,a:0,vx:0,vy:0,m:.3,co:[0],cr:6},c);if(hit>0){shake=Math.max(shake,8);A.crash(160);t.stun=3;toast('Тебя задела машина')}}
   t.m.g.position.set(c.x,0,c.y);t.m.g.rotation.y=-c.a;if(d<nd){nd=d;near=t}}
  if(A.on){if(near&&nd<600){const rel=Math.atan2(near.car.y-player.y,near.car.x-player.x)-(mode=='car'?player.a:0);A.loop2('trf','engine',clamp(1-nd/600,0,1)*(near.bus?.35:.22),.55+near.v/400,Math.sin(rel))}else A.loop2('trf','engine',0)}}
 function pedUpdate(dt){const want=state=='play'&&mode=='car'&&!cine.on&&!ghost.on&&QS.q>=1;
@@ -303,9 +306,9 @@ function wshUpdate(dt){if(mode!='car'||player.dead)return;const s=spd(player),st
  for(const f of WSH.fl){if(!f.on)continue;f.life+=dt;if(VEH.heat)f.melt+=dt*(.05+Math.random()*.02);if(f.melt>1){f.v-=dt*.05}if(s>150)f.v+=dt*s/9000;if(f.v<-.05||f.v>1.05||f.life>60)f.on=false}
  WSH.fog=clamp(WSH.fog+dt*(VEH.heat?-.04:.008)+(passenger?.002*dt:0),.04,.62);WSH.frost=clamp(WSH.frost+dt*(VEH.heat?-.004:.003),.12,.5);if(WSH.hand>0)WSH.hand=Math.max(0,WSH.hand-dt/25)}
 const _wp=new THREE.Vector3();
-function wshProj(x,y,z){_wp.set(x,y,z).applyMatrix4(pM.body.matrixWorld).project(camera);return[(_wp.x*.5+.5)*innerWidth,(-_wp.y*.5+.5)*innerHeight]}
-function wshDraw(g,W,H){if(!WSH.quad)WSH.quad=1;
- const q=[wshProj(9.2,11.6,-7.4),wshProj(9.2,11.6,7.4),wshProj(2.2,15.8,7.4),wshProj(2.2,15.8,-7.4)];
+function wshProj(x,y,z){_wp.set(x,y,z).applyMatrix4(pM.body.matrixWorld).project(camera);if(_wp.z>1)WSH.bad=1;return[(_wp.x*.5+.5)*innerWidth,(-_wp.y*.5+.5)*innerHeight]}
+function wshDraw(g,W,H){if(!WSH.quad)WSH.quad=1;WSH.bad=0;
+ const q=[wshProj(9.2,11.6,-7.4),wshProj(9.2,11.6,7.4),wshProj(2.2,15.8,7.4),wshProj(2.2,15.8,-7.4)];if(WSH.bad)return;
  const bil=(u,v)=>{const a=q[0],b=q[1],c=q[2],d=q[3];const x0=lerp(a[0],b[0],u),y0=lerp(a[1],b[1],u),x1=lerp(d[0],c[0],u),y1=lerp(d[1],c[1],u);return[lerp(x0,x1,v),lerp(y0,y1,v)]};
  g.save();g.beginPath();g.moveTo(q[0][0],q[0][1]);for(let i=1;i<4;i++)g.lineTo(q[i][0],q[i][1]);g.closePath();g.clip();
  const cx=(q[0][0]+q[2][0])/2,cy=(q[0][1]+q[2][1])/2,rad=Math.hypot(q[2][0]-q[0][0],q[2][1]-q[0][1])*.6;

@@ -2,11 +2,13 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Ночная смена</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#000000"><meta name="format-detection" content="telephone=no">
 <meta name="claude:search" content="3D хоррор-игра для телефона и планшета про таксиста в ночную смену: заснеженный спальный район, панельки с балконами, салон такси с зеркалом и спидометром, озвученные персонажи, катсцены, выборы в диалогах и пять концовок. Игрок возит пассажиров, ходит с фонарём, прячется от существа в сером и собирает улики. Инди-хоррор в духе found footage.">
 <link href="https://fonts.googleapis.com/css2?family=Rubik+Wet+Paint&family=Inter:wght@400;500;700;800&family=PT+Mono&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--red:#e0242f;--bone:#ece7dc;--dim:#8d929b;--glass:rgba(12,12,16,.55);--line:rgba(255,255,255,.09);--dash:170px;--top:14px;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,.btn,.b,#act,#tools button,#choice button,.seg button,.tabs button{touch-action:manipulation}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:Inter,system-ui,sans-serif;color:var(--bone)}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ov{pointer-events:none}
@@ -231,6 +233,15 @@ body.cine #tools,body.cine #radioP{display:none!important}
 .phNote{background:#1d1b14;border-left:3px solid #c9a55a;padding:8px 10px;margin:0 0 6px;font-size:13px;line-height:1.4;color:#d8d0bb;border-radius:4px}
 .phMap{width:100%;border-radius:12px;display:block}
 .phBig{width:100%;min-height:52px;border-radius:14px;border:0;background:var(--red);color:#fff;font:700 15px Inter,sans-serif;margin-top:10px;cursor:pointer}
+
+/* ===== stream feed, fullscreen buttons ===== */
+#chat{max-height:none}#scam{position:static;inset:auto;display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:6px;margin:0 0 6px;background:#000}
+#msgs{max-height:22vh;overflow:hidden}#typing{font-size:11px;color:#8d929b;font-style:italic;min-height:14px}
+#chat.red{border-color:rgba(224,36,47,.8);box-shadow:0 0 24px rgba(224,36,47,.5)}#chat.red #msgs i{color:#ff2a35!important}
+#chat .hd span{color:#ece7dc}
+@media (max-height:520px){#chat{width:min(180px,30vw);padding:6px 8px}#chat .hd{font-size:10px}#msgs{max-height:13vh;font-size:11px}}
+@media (orientation:landscape) and (max-height:520px){#tools{top:calc(var(--top) + var(--sat));right:calc(118px + env(safe-area-inset-right));transform:none;gap:5px;flex-direction:row}#tools button{width:calc(34px*var(--bs,1));height:calc(34px*var(--bs,1));border-radius:10px}#tools button svg{width:18px;height:18px}}
+.tRec button{margin-left:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#e8e2d4;border-radius:8px;width:34px;height:30px;font-size:16px;cursor:pointer}
 /* ===== touch scrolling inside panels ===== */
 .panel,#phS,#case .folder{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 /* ===== dev panel, loading ===== */
@@ -244,9 +255,9 @@ body.cine #tools,body.cine #radioP{display:none!important}
 <canvas id="c"></canvas><div id="fxo"><i class="gr"></i><i class="vg"></i><i class="rd"></i></div>
 <canvas id="ov"></canvas>
 <div id="obj" class="glass"></div>
-<div id="topR" style="display:none"><button id="pauseBtn" class="glass" aria-label="Пауза"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button></div>
+<div id="topR" style="display:none"><button id="fsBtn" class="glass" aria-label="Полный экран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zM15 4h5v5h-2V6h-3zM4 15h2v3h3v2H4zM18 15h2v5h-5v-2h3z"/></svg></button><button id="pauseBtn" class="glass" aria-label="Пауза"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button></div>
 <div id="warn"></div>
-<div id="chat" class="glass"><div class="hd"><b>● LIVE</b> DENCHIK_IRL</div><div id="msgs"></div></div>
+<div id="chat" class="glass"><div class="hd"><b>● LIVE</b> DENCHIK_IRL</div><canvas id="scam" width="240" height="135"></canvas><div id="msgs"></div><div id="typing"></div></div>
 <div id="don" class="glass"></div>
 <div id="ev" class="glass"></div>
 <div class="lb" id="lbT"></div><div class="lb" id="lbB"></div>
@@ -265,7 +276,7 @@ body.cine #tools,body.cine #radioP{display:none!important}
 <div class="ov" id="title">
  <div class="tScan"></div><div class="tGrain"></div>
  <div id="tGhost"></div>
- <div class="tRec"><i></i>REC <span id="tClock">13.12.2026  23:47:00</span></div>
+ <div class="tRec"><i></i>REC <span id="tClock">13.12.2026  23:47:00</span><button id="tFs" aria-label="Полный экран">⛶</button></div>
  <div class="tBox">
   <div class="tStamp">ДЕЛО №7 · НЕ РАСКРЫТО</div>
   <h1 data-t="НОЧНАЯ СМЕНА"><span>НОЧНАЯ</span><span>СМЕНА</span></h1>
@@ -329,6 +340,8 @@ body.cine #tools,body.cine #radioP{display:none!important}
    <p>Мышью или пальцем по экрану — осмотреться в салоне и в режиме осмотра.</p></div>
  </div>
  <div class="spage" data-p="etc" style="display:none">
+  <div class="row">Полный экран<div class="seg" data-k="fs"><button data-v="0">Выкл</button><button data-v="1">Вкл</button></div></div>
+  <div class="note" id="fsNote">Игра разворачивается на весь экран при выходе на смену. На iPhone полный экран даёт только «Поделиться → На экран «Домой»».</div>
   <div class="row">Панель производительности<div class="seg" data-k="dev"><button data-v="0">Выкл</button><button data-v="1">Вкл</button></div></div>
   <div class="note">Панель показывает FPS, время кадра, вызовы отрисовки, частицы и память. Клавиша <kbd>`</kbd> включает её во время игры.</div>
  </div>
@@ -565,7 +578,7 @@ reset(){}
 const CC=[0xd8d2c4,0x7d2b2b,0x2f4a6b,0xc4ac76,0x3d5a3a,0x9aa0a8,0x4e3657,0xe9e9e4,0x1d2a3d];
 let player,police,parked,parts;
 const mkCar=(x,y,a,o={})=>Object.assign({x,y,a,vx:0,vy:0,av:0,m:1,max:390,acc:270,rev:130,slip:0,gas:0,brake:0,road:1,rw:null},o);
-const circs=c=>{const fx=Math.cos(c.a),fy=Math.sin(c.a);return[-13,0,13].map(o=>[c.x+fx*o,c.y+fy*o,o])};
+const CO3=[-13,0,13];const circs=c=>{const fx=Math.cos(c.a),fy=Math.sin(c.a);return(c.co||CO3).map(o=>[c.x+fx*o,c.y+fy*o,o])};
 function stepCar(c,inp,dt){
  const fx=Math.cos(c.a),fy=Math.sin(c.a);
  let vf=c.vx*fx+c.vy*fy,vl=-c.vx*fy+c.vy*fx;
@@ -600,11 +613,11 @@ function collideStatic(c){
  return[imp,px,py];
 }
 function collideCars(a,b){
- if(Math.abs(a.x-b.x)>60||Math.abs(a.y-b.y)>60)return[0];
+ const lim=60+Math.max(a.co?a.co[a.co.length-1]:0,b.co?b.co[b.co.length-1]:0);if(Math.abs(a.x-b.x)>lim||Math.abs(a.y-b.y)>lim)return[0];
  let imp=0,px=0,py=0;
  for(const[ax,ay]of circs(a))for(const[bx,by]of circs(b)){
-  const dx=ax-bx,dy=ay-by,d=Math.hypot(dx,dy);if(d>=22||d<1e-4)continue;
-  const nx=dx/d,ny=dy/d,pen=22-d,s=a.m+b.m;
+  const rr=(a.cr||11)+(b.cr||11),dx=ax-bx,dy=ay-by,d=Math.hypot(dx,dy);if(d>=rr||d<1e-4)continue;
+  const nx=dx/d,ny=dy/d,pen=rr-d,s=a.m+b.m;
   a.x+=nx*pen*b.m/s;a.y+=ny*pen*b.m/s;b.x-=nx*pen*a.m/s;b.y-=ny*pen*a.m/s;
   const rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
   if(rel<0){const j=-1.35*rel/(1/a.m+1/b.m);a.vx+=nx*j/a.m;a.vy+=ny*j/a.m;b.vx-=nx*j/b.m;b.vy-=ny*j/b.m;
@@ -616,7 +629,8 @@ function collideCars(a,b){
 }
 function manPush(m){
  rectPush(m.x,m.y,6,(nx,ny,pen)=>{m.x+=nx*pen;m.y+=ny*pen});
- for(const c of parked.concat(police?[player,police]:[player]))for(const[cx,cy]of circs(c)){const dx=m.x-cx,dy=m.y-cy,d=Math.hypot(dx,dy);if(d<17&&d>1e-4){m.x+=dx/d*(17-d);m.y+=dy/d*(17-d)}}
+ const cs=parked.concat(police?[player,police]:[player]);if(typeof TRF!='undefined')for(const t of TRF)if(t.on)cs.push(t.car);
+ for(const c of cs){if(Math.abs(m.x-c.x)>80||Math.abs(m.y-c.y)>80)continue;const rr=6+(c.cr||11);for(const[cx,cy]of circs(c)){const dx=m.x-cx,dy=m.y-cy,d=Math.hypot(dx,dy);if(d<rr&&d>1e-4){m.x+=dx/d*(rr-d);m.y+=dy/d*(rr-d)}}}
 }
 /* ================= SCENE ================= */
 await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]);
@@ -624,7 +638,7 @@ await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]);
 const PROF=[{sh:0,bl:0,sn:0,dd:0,mr:0,mb:0},{sh:1,bl:1,sn:1,dd:1,mr:1,mb:0},{sh:2,bl:1,sn:2,dd:2,mr:1,mb:0},{sh:3,bl:1,sn:3,dd:3,mr:1,mb:1}];
 const IS_MOB=matchMedia('(pointer:coarse)').matches;
 const QS=(()=>{let s={};try{s=JSON.parse(localStorage.getItem('ns_q')||'{}')}catch(e){}const mob=IS_MOB;const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
- const o=Object.assign({q:mob?1:2,v:1,vol:90,g:1,f:(ios||mob)?0:1,mu:80,sfx:100,amb:85,vox:100,aq:1,dev:0,cam:0,btn:1,look:5,vib:1},s);if((ios||mob)&&!s.fx9){o.f=0;o.fx9=1}
+ const o=Object.assign({q:mob?1:2,v:1,vol:90,g:1,f:(ios||mob)?0:1,mu:80,sfx:100,amb:85,vox:100,aq:1,dev:0,cam:0,btn:1,look:5,vib:1,fs:1},s);if((ios||mob)&&!s.fx9){o.f=0;o.fx9=1}
  o.q=clamp(o.q|0,0,3);if(s.sh===undefined){Object.assign(o,PROF[o.q]);if(o.f!=1)o.sh=0;if(mob&&o.q<2)o.mr=0}return o})();
 const saveQS=()=>{try{localStorage.setItem('ns_q',JSON.stringify(QS))}catch(e){}};
 {const lb=document.getElementById('loadBar'),lt=document.getElementById('loadTxt');THREE.DefaultLoadingManager.onProgress=(u,a,b)=>{lb.style.width=(a/b*100|0)+'%';lt.textContent='текстуры '+a+' / '+b}}
@@ -1279,7 +1293,7 @@ const TRF=[];
  const pool=new THREE.Mesh(glowG,basic(0xffe6c0,{map:radTex,transparent:true,opacity:.3,blending:ADD,depthWrite:false}));pool.scale.set(70,1,44);pool.position.set(110,.9,0);bg.add(pool);
  const inner=new THREE.Mesh(glowG,basic(0xffd890,{map:radTex,transparent:true,opacity:.22,blending:ADD,depthWrite:false}));inner.scale.set(80,1,30);inner.position.set(0,.9,0);bg.add(inner);
  bg.visible=false;scene.add(bg);
- TRF.push({car:mkCar(-9999,-9999,0,{m:3,max:220}),m:{g:bg},on:false,bus:true,sp:0,lane:0,hor:1,dir:1,turnT:0,stun:0,honk:0,stopT:0});
+ TRF.push({car:mkCar(-9999,-9999,0,{m:3,max:220,co:[-44,-29,-14.5,0,14.5,29,44],cr:13}),m:{g:bg},on:false,bus:true,sp:0,lane:0,hor:1,dir:1,turnT:0,stun:0,honk:0,stopT:0});
 }
 const PEDS=[{h:char('Male_LongSleeve',{colors:{Shirt:0x26282e,Pants:0x18191c,Hair:0x1a1a1a,Skin:0xc9b4a0},fb:{coat:0x26282e}}),on:false,x:0,y:0,a:0,t:0,wait:0},
  {h:char('Female_Alternative',{h:16.5,colors:{Jacket:0x3b2a2a,LightJacket:0x4a3a36,Hair:0x2a1c14,HairBase:0x2a1c14,Pants:0x1e1e24,Shirt:0x40404a},fb:{coat:0x3b2a2a}}),on:false,x:0,y:0,a:0,t:0,wait:0}];
@@ -1376,7 +1390,7 @@ const POOL={
 };
 function chat(u,t,c){const p=document.createElement('p');const i=document.createElement('i');i.style.color=c||NC[u.length%NC.length];i.textContent=u+': ';p.append(i,document.createTextNode(t));msgsEl.append(p);while(msgsEl.children.length>12)msgsEl.firstChild.remove()}
 function donate(u,a,t){donEl.innerHTML='';const b=document.createElement('b');b.textContent=u+' · '+a+' ₽';donEl.append(b,document.createTextNode(t));donEl.style.display='block';A.don();chat(u,t,'#ffd84d');clearTimeout(donate.t);donate.t=setTimeout(()=>donEl.style.display='none',4200)}
-function stream(on,pool){streamOn=on;streamPool=pool;chatEl.style.display=on?'block':'none';if(on)$('#chat .hd').innerHTML='<b>● LIVE</b> DENCHIK_IRL · <span>'+(pool=='phone'||pool=='lost'?1:312)+'</span> зрителей'}
+function stream(on,pool){streamOn=on;streamPool=pool;chatEl.style.display=on?'block':'none';if(on){$('#chat .hd').innerHTML='<b>● LIVE</b> DENCHIK_IRL · <span id="svc">'+(pool=='phone'?1:pool=='lost'?0:312)+'</span> зрителей';msgsEl.innerHTML=''}scStart(on,pool)}
 /* --- helpers --- */
 const near=(o,p,r=55)=>Math.hypot(o.x-p.x,o.y-p.y)<r;
 const spd=c=>Math.hypot(c.vx,c.vy);
@@ -1443,7 +1457,7 @@ F.stage=0;A.mus('m_intro',.4,3);
  await driveTo(P.hospGate,async()=>{await wait(3);await L('Дэнчик','Водила, поздоровайся с чатом! Нет? Ну ладно, он стесняется.');await wait(1);
   await L('Дэнчик','Короче. Больница номер три. Закрыли в шестнадцатом. Говорят, там до сих пор кто-то ходит. Высокий. В сером пальто.');
   donate('ghost_7',500,'спроси водилу почему у него нет отражения');await wait(1.5);await L('Дэнчик','Ха, донат! «Спроси водилу, почему у него нет отражения». Чат, вы больные.');
-  await L('Дэнчик','...Стоп. Реально. Камера тебя не видит. Пустое сиденье и руль сам крутится.');
+  SC.ev='seat';await L('Дэнчик','...Стоп. Реально. Камера тебя не видит. Пустое сиденье и руль сам крутится.');SC.ev=null;SC.flash=.25;
   if(await choose(['«Камера глючит. Холодно.»','«Может, меня тут и нет.»'],0)==1){F.honest++;await L('Серёга','Может, меня тут и нет, пацан.');await L('Дэнчик','...Чат, мне не смешно.')}else await L('Серёга','Камера глючит. Холодно.');
   await wait(2);donate('taxi_7_serega',7,'ТЫ УЖЕ ПРИЕХАЛ')},{hit:['Чат, он нас убьёт!','Водила, полегче!','Это в клип!']});
  await L('Дэнчик','Всё, я внутрь. Подожди меня пять минут, ладно? Не уезжай.');passenger=null;mirror='empty';pay(1200);stream(true,'inside');
@@ -1455,7 +1469,7 @@ F.stage=0;A.mus('m_intro',.4,3);
  await L('Дэнчик','Чат, если я не вернусь... ставьте лайк. Шучу. Шучу же.');
  place(ghostH,P.hospDoor.x+30,P.hospDoor.y-5,Math.PI);ghostH.g.visible=true;await wait(.4);ghostH.g.visible=false;A.sting();glitchT=.5;
  await walkNPC(npc.dench,[{x:P.hospDoor.x,y:P.hospDoor.y+20},{x:P.hospDoor.x,y:P.hospDoor.y-12}],40);npc.dench.g.visible=false;cineEnd();
- await wait(3);chat('DENCHIK_IRL','...тут кто-то есть?..','#9146ff');await wait(2.5);chat('DENCHIK_IRL','он стоит у меня за спиной и дышит мне в','#9146ff');await wait(1);stream(false);evidence('p_dench');
+ await denchInside();stream(false);evidence('p_dench');
  await talk([['','Стрим оборвался. Тишина. Пять минут. Десять.'],['Зина','Седьмой... он не вернётся. Сходи за ним.']]);
  if(await choose(['Пойти за ним','Уехать отсюда'],1)==0){
   F.dench='searched';await leaveCar();await L('','Фонарь включён. Сзади щёлкает остывающий мотор.');
@@ -1467,7 +1481,7 @@ F.stage=0;A.mus('m_intro',.4,3);
   await L('Серёга','Твою мать... твою мать...');await wait(1);mirror='dench';mirrorScare(1.6);await wait(1.7);mirror='empty';
   await L('','На заднем сиденье никого. Только мокрые следы. И телефон, который всё ещё пишет.');
  }else{F.dench='left';await talk([['Серёга','Нет. Нет. Я туда не пойду.'],['Зина','Ты его бросил, Седьмой. Он это запомнит.','radio']]);
-  await wait(2);stream(true,'lost');chat('DENCHIK_IRL','водила ты где','#9146ff');await wait(2);chat('DENCHIK_IRL','тут темно и кто-то держит меня за руку','#9146ff');await wait(2.5);chat('DENCHIK_IRL','он говорит ты следующий','#9146ff');await wait(2);stream(false);mirrorScare(.8)}
+  await wait(2);stream(true,'lost');chat('DENCHIK_IRL','водила ты где','#9146ff');await wait(2);chat('DENCHIK_IRL','тут темно и кто-то держит меня за руку','#9146ff');SC.flash=.7;A.play('breath',.4);await wait(2.5);chat('DENCHIK_IRL','он говорит ты следующий','#9146ff');await wait(2);stream(false);mirrorScare(.8)}
  // ---------- M2b: Звонок с твоего номера ----------
  await wait(5);
  await talk([['Зина','Седьмой... тут вызов. Гаражи на Заводской, первый ряд.'],['Зина','Серёж. Номер, с которого звонят... Это твой домашний.','radio'],['Серёга','У меня нет домашнего, Зин. Уже десять лет нет.'],['Зина','Я знаю. Я знаю, Серёжа.','radio']]);
@@ -1877,7 +1891,7 @@ function update(dt){
   fear=Math.max(fear,clamp(1-d/300,0,1));if(!lit)grNear=grNear?Math.min(grNear,d):d;if(d<14)caught()}
  if(ghost.on&&ghost.vis&&ghost.hunt&&!ghost.frozen){const d=Math.hypot((foot?man:player).x-ghost.x,(foot?man:player).y-ghost.y);grNear=grNear?Math.min(grNear,d):d}
  if(ghost.carT){ghost.carT-=dt;if(ghost.carT<=0){ghost.carT=0;ghost.car=false;ghostOff();A.play('whoosh',.8);toast('Отстал...')}}
- if(state=='play'&&mode=='car'&&stalkOn&&!cine.on&&!chase&&!ghost.on&&!talking()&&!app&&chEl.style.display!='flex'){hT-=dt;if(hT<=0){hT=32+Math.random()*34;const e=evPick(),fx=Math.cos(player.a),fy=Math.sin(player.a);
+ if(state=='play'&&mode=='car'&&stalkOn&&!cine.on&&!chase&&!ghost.on&&!talking()&&!app&&chEl.style.display!='flex'){hT-=dt;if(hT<=0){hT=Math.random()<.22?9+Math.random()*8:Math.random()<.2?70+Math.random()*40:26+Math.random()*40;const e=evPick(),fx=Math.cos(player.a),fy=Math.sin(player.a);
   if(e==0){A.knock();shake=5;say([['','Стук по крыше. Три раза. Ты едешь один.']])}
   else if(e==1){A.radio();glitchT=.3;say([['Зина','...Седьмой... ты не один в машине...','radio']])}
   else if(e==2&&!passenger){const m0=mirror;mirror='grey';A.sting();setTimeout(()=>{if(mirror=='grey')mirror=m0},650)}
@@ -1899,7 +1913,7 @@ function update(dt){
  cam.x=lerp(cam.x,lx,Math.min(1,3.2*dt));cam.y=lerp(cam.y,ly,Math.min(1,3.2*dt));
  shake=Math.max(0,shake-dt*30);glitchT-=dt;scare=Math.max(0,scare-dt*.8);mirrorScareT-=dt;if(dawnOn)dawn=Math.min(1,dawn+dt/9);
  pendV+=(-14*pend-1.6*pendV+latA*.0035)*dt;pend+=pendV*dt;
- if(streamOn){streamT-=dt;if(streamT<=0){streamT=streamPool=='phone'?.35+R()*.5:.7+R()*1.2;const pool=POOL[streamPool]||POOL.ride;chat(NICK[(R()*NICK.length)|0],pool[(R()*pool.length)|0])}}
+ if(streamOn)scTick(dt);
  sysUpdate(dt);tickW();dlgUpd(dt);
  A.upd({gr:grNear,car:player,foot,sir:police?Math.hypot(player.x-police.x,player.y-police.y):0,fear:Math.max(fear,scare*.6),night:1-dawn,talk:!!cur,rpm:VEH.rpm,storm:WX.storm},dt);
 }
@@ -2145,9 +2159,9 @@ async function sideOffer(){if(SIDE.done>=3)return;const pool=SIDE.pool.filter(p=
  pay(fare);SIDE.cur=null}
 /* ---------- random events v2: weighted, never the same twice in a row, aware of story stage ---------- */
 const EVH=[];const SMSU=['ты опять не посмотрел в зеркало','03:12','не вози его','он сидит сзади. не оборачивайся','почему ты не приехал за мной','Седьмой, ответь','ты уже приехал'];
-function evPick(){const st=F.stage||0;const W={0:3,1:3,2:passenger?0:2,3:2,4:2,5:st>=2?2:0,7:2,8:3,9:3,10:st>=1?2:0,11:PEDS[0].h&&!SIDE.cur?2:0,12:2,13:st>=2?1.5:0,14:2};
+function evPick(){const st=F.stage||0;const W={0:3,1:3,2:passenger?0:2,3:2,4:2,5:st>=2?2:0,7:2,8:3,9:3,10:st>=1?2:0,11:PEDS[0].h&&!SIDE.cur?2:0,12:2,13:st>=2?1.5:0,14:2,15:st>=1&&!passenger?2.5:0,16:camMode()==2&&!passenger?4:0,17:st>=2?2:0,18:2,19:2};
  for(const e of EVH.slice(-3))W[e]=0;let tot=0;for(const k in W)tot+=W[k];let r=Math.random()*tot;for(const k in W){r-=W[k];if(r<=0){EVH.push(+k);if(EVH.length>6)EVH.shift();return +k}}return 0}
-function evRun(e){const fx=Math.cos(player.a),fy=Math.sin(player.a);
+function evRun(e){if(e>=15)return evRun3(e);const fx=Math.cos(player.a),fy=Math.sin(player.a);
  if(e==8){const was=RAD.on;radBuild();if(!RAD.built)return;RAD.f=107;radSetOn(true);RAD.auto=was?0:9;A.play('whisper',.5,.8,3);say([['','Радио включается само. На 107.0 женский голос считает: «семь... три... один... два...»']])}
  else if(e==9){phMsg('Неизвестный',SMSU[(Math.random()*SMSU.length)|0])}
  else if(e==10){NAV.ghost={x:P.z13.x,y:P.z13.y,t:9};A.play('notify',.5,.7);toast('Навигатор: новый маршрут — Заводская, 13')}
@@ -2174,7 +2188,7 @@ function trfUpdate(dt){const want=state=='play'&&!cine.on&&!ghost.on&&!HUN.some(
   chk(player.x,player.y,22);if(mode=='foot')chk(man.x,man.y,20);for(const o of TRF)if(o!==t&&o.on)chk(o.car.x,o.car.y,20);
   if(t.bus&&!t.stopT){for(const s of STOPS){if(s===t.lastStop)continue;const dx=s.x-c.x,dy=s.y-c.y,ah=dx*fx+dy*fy,lt=-dx*fy+dy*fx;if(ah>10&&ah<70&&Math.abs(lt)<70&&Math.abs(lt)>35&&Math.sign(lt)==1){t.stopT=5;t.lastStop=s}}}
   if(t.stopT>0){t.stopT-=dt;block=Math.min(block,1)}
-  let tgt=t.sp*(block<1e9?clamp((block-38)/80,0,1):1);if(t.stun>0){t.stun-=dt;tgt=0}
+  let tgt=t.sp*(block<1e9?clamp((block-(t.bus?72:38))/80,0,1):1);if(t.stun>0){t.stun-=dt;tgt=0}
   t.v=lerp(t.v||0,tgt,Math.min(1,dt*(tgt<t.v?3.5:1.2)));
   if(block<70&&player.x>-1e3&&t.v<10&&Math.hypot(player.x-c.x,player.y-c.y)<140){t.honk-=dt;if(t.honk<=0){t.honk=3+Math.random()*3;A.horn(clamp(.18-d/1500,.03,.16),0,.4+Math.random()*.4)}}
   const mv=t.v*dt;
@@ -2193,6 +2207,9 @@ function trfUpdate(dt){const want=state=='play'&&!cine.on&&!ghost.on&&!HUN.some(
      t.turn={p0:{x:c.x,y:c.y},p1,p2,u:0,len:back*1.6,hor:nhor,c:ahead,dir:nd2}}}}
   c.vx=Math.cos(c.a)*t.v;c.vy=Math.sin(c.a)*t.v;
   if(mode=='car'){const[ii,ix,iy]=collideCars(player,c);if(ii>0){impact(ii,ix,iy,'p');t.stun=2.5;t.honk=0}}
+  if(police){const[pi]=collideCars(police,c);if(pi>0)t.stun=2}
+  for(const o of TRF)if(o!==t&&o.on&&o.car!==c){const[oi]=collideCars(c,o.car);if(oi>0){t.stun=Math.max(t.stun,1.2);o.stun=Math.max(o.stun,1.2)}}
+  if(mode=='foot'&&t.v>60&&Math.hypot(man.x-c.x,man.y-c.y)<(t.bus?60:32)){const[hit]=collideCars({x:man.x,y:man.y,a:0,vx:0,vy:0,m:.3,co:[0],cr:6},c);if(hit>0){shake=Math.max(shake,8);A.crash(160);t.stun=3;toast('Тебя задела машина')}}
   t.m.g.position.set(c.x,0,c.y);t.m.g.rotation.y=-c.a;if(d<nd){nd=d;near=t}}
  if(A.on){if(near&&nd<600){const rel=Math.atan2(near.car.y-player.y,near.car.x-player.x)-(mode=='car'?player.a:0);A.loop2('trf','engine',clamp(1-nd/600,0,1)*(near.bus?.35:.22),.55+near.v/400,Math.sin(rel))}else A.loop2('trf','engine',0)}}
 function pedUpdate(dt){const want=state=='play'&&mode=='car'&&!cine.on&&!ghost.on&&QS.q>=1;
@@ -2213,9 +2230,9 @@ function wshUpdate(dt){if(mode!='car'||player.dead)return;const s=spd(player),st
  for(const f of WSH.fl){if(!f.on)continue;f.life+=dt;if(VEH.heat)f.melt+=dt*(.05+Math.random()*.02);if(f.melt>1){f.v-=dt*.05}if(s>150)f.v+=dt*s/9000;if(f.v<-.05||f.v>1.05||f.life>60)f.on=false}
  WSH.fog=clamp(WSH.fog+dt*(VEH.heat?-.04:.008)+(passenger?.002*dt:0),.04,.62);WSH.frost=clamp(WSH.frost+dt*(VEH.heat?-.004:.003),.12,.5);if(WSH.hand>0)WSH.hand=Math.max(0,WSH.hand-dt/25)}
 const _wp=new THREE.Vector3();
-function wshProj(x,y,z){_wp.set(x,y,z).applyMatrix4(pM.body.matrixWorld).project(camera);return[(_wp.x*.5+.5)*innerWidth,(-_wp.y*.5+.5)*innerHeight]}
-function wshDraw(g,W,H){if(!WSH.quad)WSH.quad=1;
- const q=[wshProj(9.2,11.6,-7.4),wshProj(9.2,11.6,7.4),wshProj(2.2,15.8,7.4),wshProj(2.2,15.8,-7.4)];
+function wshProj(x,y,z){_wp.set(x,y,z).applyMatrix4(pM.body.matrixWorld).project(camera);if(_wp.z>1)WSH.bad=1;return[(_wp.x*.5+.5)*innerWidth,(-_wp.y*.5+.5)*innerHeight]}
+function wshDraw(g,W,H){if(!WSH.quad)WSH.quad=1;WSH.bad=0;
+ const q=[wshProj(9.2,11.6,-7.4),wshProj(9.2,11.6,7.4),wshProj(2.2,15.8,7.4),wshProj(2.2,15.8,-7.4)];if(WSH.bad)return;
  const bil=(u,v)=>{const a=q[0],b=q[1],c=q[2],d=q[3];const x0=lerp(a[0],b[0],u),y0=lerp(a[1],b[1],u),x1=lerp(d[0],c[0],u),y1=lerp(d[1],c[1],u);return[lerp(x0,x1,v),lerp(y0,y1,v)]};
  g.save();g.beginPath();g.moveTo(q[0][0],q[0][1]);for(let i=1;i<4;i++)g.lineTo(q[i][0],q[i][1]);g.closePath();g.clip();
  const cx=(q[0][0]+q[2][0])/2,cy=(q[0][1]+q[2][1])/2,rad=Math.hypot(q[2][0]-q[0][0],q[2][1]-q[0][1])*.6;
@@ -2297,6 +2314,162 @@ function toTitle(){gen++;W8.length=0;walkers.length=0;state='title';VO.stop();A.
  $('#tAbout').onclick=()=>openSub('about','title');$('#aboutBack').onclick=()=>closeSub('about');}
 function foundUpd(){try{const f=JSON.parse(localStorage.getItem('ns_end3')||'{}');$('#found').textContent=Object.keys(f).filter(k=>ENDS[k]).length+' / '+Object.keys(ENDS).length}catch(e){}}
 foundUpd();
+/* ================= HORROR v11: stream feed, living chat, new road scares, fullscreen, iPad zoom guard ================= */
+/* ---------- iPad / iPhone: no double-tap or pinch zoom ---------- */
+{let lastT=0,lastX=0,lastY=0;
+ const stop=e=>{e.preventDefault()};
+ document.addEventListener('gesturestart',stop,{passive:false});document.addEventListener('gesturechange',stop,{passive:false});document.addEventListener('gestureend',stop,{passive:false});
+ document.addEventListener('dblclick',stop,{passive:false});
+ document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
+ document.addEventListener('touchend',e=>{const t=e.changedTouches[0],n=performance.now();if(!t)return;
+  const quick=n-lastT<380&&Math.hypot(t.clientX-lastX,t.clientY-lastY)<40;lastT=n;lastX=t.clientX;lastY=t.clientY;
+  if(!quick||e.target.closest('input,textarea,select'))return;e.preventDefault();
+  // the browser drops the click of a cancelled tap: deliver it so buttons still answer a fast second tap
+  const b=e.target.closest('button,.btn,[role=button]');if(b&&!b.disabled)b.click()},{passive:false})}
+/* ---------- fullscreen ---------- */
+const FS={el:document.documentElement,get ok(){return!!(this.el.requestFullscreen||this.el.webkitRequestFullscreen)},get on(){return!!(document.fullscreenElement||document.webkitFullscreenElement)}};
+function fsSet(on){try{if(on&&!FS.on){const r=FS.el.requestFullscreen?FS.el.requestFullscreen({navigationUI:'hide'}):FS.el.webkitRequestFullscreen();if(r&&r.catch)r.catch(()=>{});
+   try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}
+  else if(!on&&FS.on){const x=document.exitFullscreen||document.webkitExitFullscreen;if(x){const r=x.call(document);if(r&&r.catch)r.catch(()=>{})}}}catch(e){}}
+function fsUI(){for(const id of['fsBtn','tFs']){const b=$('#'+id);if(b)b.style.display=FS.ok?'':'none'}const n=$('#fsNote');if(n&&!FS.ok)n.textContent='Этот браузер не умеет полный экран для страниц. На iPhone: «Поделиться» → «На экран «Домой»», и игра откроется без панелей Safari.'}
+for(const id of['fsBtn','tFs'])$('#'+id).addEventListener('click',e=>{e.stopPropagation();fsSet(!FS.on);A.click&&A.on&&A.click()});
+$('#start').addEventListener('click',()=>{if(QS.fs)fsSet(true)});
+for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{setTimeout(resize,60);if(!FS.on&&state=='play')pauseGame()});
+fsUI();
+/* ---------- stream: camera feed drawn live + chat that escalates, never repeats, and reacts ---------- */
+const SC={mode:null,t:0,ct:1,v:312,vt:0,bag:{},ev:null,fig:0,behind:0,feet:0,flash:0,flick:0,spam:0,don:0,red:0,typ:0,typU:'',typM:'',ftT:0,pend:[]};
+const scC=$('#scam'),scG=scC.getContext('2d'),svcEl=()=>$('#svc');
+const DEVN=(/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))?'айпада':/iPhone/.test(navigator.userAgent)?'айфона':/Android/.test(navigator.userAgent)?'телефона':'компа';
+const hhmmNow=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+NICK.push('sonya_spit','dimon_krd','tihiy_chas','lera_ne_lera','pyotr1987','snegovik','nochnoi_dozor','kira_k','zavodskaya13');
+const SCL={
+ ride:[['ЛЕГЕНДА','привет из Казани','дэн го в подвал','шапка топ','кто водила','5 утра а я тут','скинул ссылку бате','ДЭН ТЫ БЕССМЕРТНЫЙ','почему так тихо в машине'],
+  ['почему в машине иней','водила не моргает','у водилы руки синие','в зеркале кто-то есть','ЭТО ЖЁЛТОЕ ТАКСИ ИЗ ЛЕГЕНДЫ??','дэн, переднее сиденье пустое','руль сам крутится, я не шучу','отмотайте на 2:14','он не дышит. пар изо рта только у тебя',()=>'в зрителях '+SC.v+' человек и ещё один, которого нет в списке'],
+  ['не смотрите на заднее сиденье','кто это сидит рядом с тобой','у меня тоже сейчас иней на окне','дэн выйди из машины','ВЫЙДИ ИЗ МАШИНЫ','водила улыбается в зеркале','у него нет лица',()=>'у меня '+hhmmNow()+' и кто-то стучит в окно. я на девятом этаже',()=>'кто смотрит с '+DEVN+' — выключи свет. он видит экраны']],
+ inside:[['ВХОД','свети левее','фу, даже через экран воняет','пар изо рта, реально холодно','дэн ты бессмертный','где звук'],
+  ['ЧТО ЭТО','там кто-то стоит','в конце коридора','почему он не двигается','СТРИМ ЛАГАЕТ?','у него нет лица','он ближе. отмотайте — он ближе','это манекен. это же манекен?'],
+  ['ДЭН СЗАДИ','ДЭН','ДЭН ОТВЕТЬ','НЕ ОБОРАЧИВАЙСЯ','БЕГИ','я закрыл вкладку а звук всё равно идёт','у меня в комнате стало холодно',()=>'он посмотрел в камеру. он смотрит на тех, кто с '+DEVN]],
+ phone:[['ты взял телефон','кто это держит камеру?','это водила','почему камера смотрит НА водилу'],
+  ['ОН ЗА ТОБОЙ','СВЕТИ НА НЕГО','он не ходит когда на него смотрят','НЕ ДАЙ ЕМУ ПОДОЙТИ СЗАДИ','беги к машине','мы видим тебя его глазами'],
+  ['ОГЛЯНИСЬ','водила это ты?','ghost_7 был в этом чате 10 лет назад','он сейчас в двух шагах','вторая камера у него в руках',()=>'у меня '+hhmmNow()+'. у тебя тоже. мы в одном времени']],
+ lost:[['водила вернись','ты его бросил','дэн?','ДЭН'],['дэн пишет из темноты','мы всё видим','ВОДИЛА','почему стрим идёт с твоей машины'],['он сидит у тебя сзади','посмотри в зеркало','сейчас','СЕЙЧАС',()=>'выключи '+DEVN+'. пожалуйста']]};
+function scStart(on,pool){SC.mode=on?pool:null;SC.t=0;SC.ct=1.2;SC.ev=null;SC.fig=0;SC.behind=0;SC.feet=0;SC.flash=0;SC.spam=0;SC.don=0;SC.red=0;SC.typ=0;SC.pend.length=0;$('#typing').textContent='';$('#chat').classList.remove('red');
+ SC.v=pool=='phone'?1:pool=='lost'?0:pool=='inside'?Math.max(SC.v,640):312+((Math.random()*40)|0);if(on)scDraw()}
+function scPick(mode,lvl){const T=SCL[mode]||SCL.ride;const tier=Math.random()<.7?lvl:Math.max(0,lvl-1);const key=mode+tier;let b=SC.bag[key];if(!b||!b.length){b=SC.bag[key]=T[tier].slice().sort(()=>Math.random()-.5)}const x=b.pop();return typeof x=='function'?x():x}
+function scNick(){return NICK[(Math.random()*NICK.length)|0]}
+function scTick(dt){if(!SC.mode)return;SC.t+=dt;SC.flash=Math.max(0,SC.flash-dt);SC.flick=Math.max(0,SC.flick-dt);SC.red=Math.max(0,SC.red-dt);$('#chat').classList.toggle('red',SC.red>0);
+ const lvl=Math.min(2,Math.floor(SC.t/(SC.mode=='ride'?24:SC.mode=='inside'?7:8)));
+ // viewers
+ SC.vt-=dt;if(SC.vt<=0){SC.vt=.5;if(SC.mode=='ride')SC.v+=((Math.random()*14)|0)-3;else if(SC.mode=='inside')SC.v+=((Math.random()*90)|0)-(lvl>1?80:10);else if(SC.mode=='lost'&&SC.t>9)SC.v=Math.random()<.3?13:1;
+  const s=svcEl();if(s)s.textContent=SC.mode=='phone'?'1':(lvl>1&&Math.random()<.15)?'7 777':String(Math.max(0,SC.v))}
+ // someone is typing… then sometimes nothing arrives
+ if(SC.typ>0){SC.typ-=dt;if(SC.typ<=0){$('#typing').textContent='';if(SC.typM)chat(SC.typU,SC.typM);SC.typM=''}}
+ for(let i=SC.pend.length-1;i>=0;i--){const p=SC.pend[i];p.t-=dt;if(p.t<=0){SC.pend.splice(i,1);p.f()}}
+ SC.ct-=dt;if(SC.ct<=0){const r=Math.random();const fast=SC.mode=='phone'||lvl>=2;
+  SC.ct=(fast?.35:.75)+Math.random()*(fast?.7:1.3);if(r<.08)SC.ct+=2.5+Math.random()*2; // sudden silence
+  const msg=scPick(SC.mode,lvl),u=scNick();
+  if(lvl>=1&&Math.random()<.12&&!SC.typ){SC.typ=2+Math.random()*2;SC.typU=Math.random()<.5?'ghost_7':'taxi_7_serega';SC.typM=Math.random()<.4?'':(SC.typU=='ghost_7'?scPick(SC.mode,2):['я уже приехал','посмотри на меня','я сижу сзади','не оборачивайся, Серёжа'][(Math.random()*4)|0]);$('#typing').textContent=SC.typU+' печатает…'}
+  else if(lvl>=1&&Math.random()<.1){chat(u,msg);const el=$('#msgs').lastChild;SC.pend.push({t:.9,f:()=>{if(el&&el.lastChild){el.lastChild.textContent='[сообщение удалено]';el.style.opacity=.5}}})}
+  else{chat(u,msg);if(Math.random()<.18)for(let k=1;k<=2;k++)SC.pend.push({t:k*.16,f:()=>chat(scNick(),scPick(SC.mode,lvl))})}
+  // one burst per stream: the whole chat types the same thing
+  if(lvl>=2&&!SC.spam&&Math.random()<.25){SC.spam=1;const w=SC.mode=='inside'?'ОН СМОТРИТ В КАМЕРУ':SC.mode=='phone'?'ОГЛЯНИСЬ':'ОН В МАШИНЕ';SC.red=1.6;A.sting();glitchT=Math.max(glitchT,.3);for(let k=0;k<7;k++)SC.pend.push({t:k*.09,f:()=>chat(scNick(),w,'#ff3b3b')})}
+  if(lvl>=2&&!SC.don&&SC.mode!='phone'&&Math.random()<.12){SC.don=1;donate('taxi_7_serega',7,SC.mode=='inside'?'я тоже здесь, Дэн':'ты уже приехал')}}
+ scDraw()}
+/* feed renderer: a 240×135 canvas, drawn by hand every frame */
+const scNoise=[0,1,2,3].map(()=>{const c=document.createElement('canvas');c.width=120;c.height=68;const g=c.getContext('2d'),d=g.createImageData(120,68);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);return c});
+const scFace=$('#js img');
+function scHead(g,x,y,s,eyes=1){g.fillStyle='#c4c1b8';g.beginPath();g.ellipse(x,y,s*.42,s*.58,0,0,TAU);g.fill();if(eyes){g.fillStyle='#000';g.beginPath();g.ellipse(x-s*.16,y-s*.08,s*.1,s*.15,0,0,TAU);g.ellipse(x+s*.16,y-s*.08,s*.1,s*.15,0,0,TAU);g.fill();g.fillRect(x-s*.12,y+s*.25,s*.24,s*.05)}}
+function scFigure(g,x,y,h){g.fillStyle='#3a3b3e';g.fillRect(x-h*.11,y-h*.8,h*.22,h*.8);g.fillRect(x-h*.15,y-h*.78,h*.3,h*.42);scHead(g,x,y-h*.88,h*.16)}
+function scDraw(){const g=scG,W=240,H=135,t=SC.t,m=SC.mode;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,W,H);
+ const jit=SC.flick>0?(Math.random()-.5)*6:0;g.save();g.translate(jit,0);
+ if(SC.ev=='nosig'){g.drawImage(scNoise[(Math.random()*4)|0],0,0,W,H);g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,W,H);g.fillStyle='#e8e2d4';g.font="700 14px 'PT Mono',monospace";g.textAlign='center';g.fillText('НЕТ СИГНАЛА',W/2,H/2+5);g.restore();return}
+ if(SC.ev=='face'){if(scFace&&scFace.complete&&scFace.naturalWidth){const s=1.25+Math.random()*.15;g.drawImage(scFace,W/2-W*s/2,H/2-W*s/2,W*s,W*s)}else scHead(g,W/2,H/2,150);g.fillStyle='rgba(120,0,0,.25)';g.fillRect(0,0,W,H)}
+ else if(m=='ride'){// from the back seat: windscreen, empty driver seat, wheel turning on its own
+  const z=SC.ev=='seat'?1.55:1;g.save();if(z>1){g.translate(60,85);g.scale(z,z);g.translate(-60,-85)}
+  const gr=g.createLinearGradient(0,0,0,70);gr.addColorStop(0,'#0b1424');gr.addColorStop(1,'#2a3b58');g.fillStyle=gr;g.beginPath();g.moveTo(38,8);g.lineTo(202,8);g.lineTo(226,72);g.lineTo(14,72);g.fill();
+  const lx=((t*70)%320)-40;g.fillStyle='rgba(255,215,160,.22)';g.fillRect(lx,8,26,64);
+  g.fillStyle='rgba(220,230,245,.7)';for(let i=0;i<26;i++){const a=i*2.4+t*.3,r=((t*40+i*13)%80)+4;g.fillRect(120+Math.cos(a)*r*1.4,40+Math.sin(a)*r*.5,1.2,1.2)}
+  g.fillStyle='#16161a';g.fillRect(0,70,W,30);g.fillStyle='rgba(255,170,80,.8)';g.fillRect(48,78,3,2);g.fillRect(66,78,3,2);
+  g.fillStyle='#34343b';g.fillRect(28,82,62,60);g.fillRect(44,58,30,22);g.fillRect(150,82,62,60);g.fillRect(166,58,30,22);g.fillStyle='#45454d';g.fillRect(28,82,62,4);g.fillRect(150,82,62,4);
+  g.save();g.translate(60,92);g.rotate(steerV*2.2);g.strokeStyle='#050505';g.lineWidth=4;g.beginPath();g.ellipse(0,0,24,10,0,0,TAU);g.stroke();g.lineWidth=3;g.beginPath();g.moveTo(-22,0);g.lineTo(22,0);g.moveTo(0,0);g.lineTo(0,10);g.stroke();g.restore();
+  if(SC.flash>0||(SC.t>40&&Math.sin(t*1.7)>.995)){g.save();g.filter='blur(1px)';g.globalAlpha=.8;g.fillStyle='#2e2f33';g.fillRect(164,72,34,30);scHead(g,181,52,40);g.restore()}
+  g.restore()}
+ else if(m=='inside'&&SC.ev=='selfie'){// front camera: his face lit by the phone, and someone pale over his shoulder in the dark
+  g.fillStyle='#030303';g.fillRect(0,0,W,H);
+  if(SC.behind){g.save();g.filter='blur(1.5px)';g.globalAlpha=.75+Math.sin(t*7)*.05;const hx=172+Math.sin(t*2)*1.5;const hg=g.createRadialGradient(hx,40,2,hx,40,30);hg.addColorStop(0,'#a9a69d');hg.addColorStop(1,'rgba(40,40,40,0)');g.fillStyle=hg;g.beginPath();g.ellipse(hx,42,20,30,0,0,TAU);g.fill();
+   g.fillStyle='#000';g.beginPath();g.ellipse(hx-7,38,4.5,7,0,0,TAU);g.ellipse(hx+7,38,4.5,7,0,0,TAU);g.fill();g.restore()}
+  g.save();g.filter='blur(.8px)';const fg=g.createRadialGradient(112,118,6,112,92,62);fg.addColorStop(0,'#8c9298');fg.addColorStop(.5,'#3b4045');fg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=fg;g.beginPath();g.ellipse(112,88,34,46,0,0,TAU);g.fill();
+  g.fillStyle='rgba(12,12,14,.95)';g.beginPath();g.ellipse(112,50,38,18,0,0,TAU);g.fill();
+  g.fillStyle='#120c09';g.beginPath();g.ellipse(100,82,4.5,3.2,0,0,TAU);g.ellipse(124,82,4.5,3.2,0,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.7)';g.fillRect(101,81,1.2,1.2);g.fillRect(125,81,1.2,1.2);
+  g.fillStyle='#1a0e0a';g.beginPath();g.ellipse(112,108,5,SC.behind?7:2.5,0,0,TAU);g.fill();g.restore()}
+ else if(m=='inside'&&SC.ev=='mirror'){g.fillStyle='#0d0d10';g.fillRect(0,0,W,H);g.strokeStyle='#5a5348';g.lineWidth=5;g.strokeRect(70,12,100,112);g.fillStyle='#14161a';g.fillRect(72,14,96,108);
+  g.fillStyle='rgba(255,240,200,.3)';g.beginPath();g.arc(130,70,22,0,TAU);g.fill();g.fillStyle='#1a1a1c';g.fillRect(110,62,26,62);g.fillStyle='#b88d6c';g.beginPath();g.ellipse(123,52,9,12,0,0,TAU);g.fill();
+  if(SC.behind){g.fillStyle='#2b2f36';g.fillRect(84,58,24,66);g.fillStyle='#d8b460';g.fillRect(85,36,22,8);scHead(g,96,50,26,1)}
+  g.fillStyle='rgba(255,255,255,.05)';g.beginPath();g.moveTo(72,14);g.lineTo(110,14);g.lineTo(80,122);g.lineTo(72,122);g.fill()}
+ else if(m=='inside'&&SC.ev=='floor'){g.fillStyle='#16130f';g.fillRect(0,0,W,H);g.strokeStyle='#221d17';for(let i=0;i<12;i++){g.beginPath();g.moveTo(i*24,0);g.lineTo(i*24-40,H);g.stroke()}g.fillStyle='rgba(255,240,200,.2)';g.beginPath();g.ellipse(40,110,60,20,.3,0,TAU);g.fill();
+  if(SC.feet){const fx=150+Math.min(0,(t%30)*-2);for(const dx of[0,30]){g.fillStyle='#8f877b';g.beginPath();g.ellipse(fx+dx,92,10,22,.1,0,TAU);g.fill();for(let k=0;k<5;k++){g.beginPath();g.arc(fx+dx-7+k*3.5,70-(k==0?0:2),2.2,0,TAU);g.fill()}}g.fillStyle='rgba(120,160,190,.5)';for(let k=0;k<6;k++)g.fillRect(140+k*9,118+((t*30+k*7)%14),1.5,3)}}
+ else if(m=='inside'){// corridor in one-point perspective, Dench's light, someone at the end
+  const sw=Math.sin(t*1.9)*5+Math.sin(t*5.3)*1.5,vx=120+sw,vy=62;g.fillStyle='#0c0b0a';g.fillRect(0,0,W,H);
+  g.fillStyle='#3a332b';g.beginPath();g.moveTo(0,H);g.lineTo(vx-16,vy+10);g.lineTo(vx+16,vy+10);g.lineTo(W,H);g.fill();
+  g.fillStyle='#2c2823';g.beginPath();g.moveTo(0,0);g.lineTo(vx-16,vy-14);g.lineTo(vx-16,vy+10);g.lineTo(0,H);g.fill();g.beginPath();g.moveTo(W,0);g.lineTo(vx+16,vy-14);g.lineTo(vx+16,vy+10);g.lineTo(W,H);g.fill();
+  g.fillStyle='#050505';g.fillRect(vx-16,vy-14,32,24);g.strokeStyle='#0a0908';g.lineWidth=2;for(const k of[.25,.5,.72]){const x0=lerp(0,vx-16,k),x1=lerp(W,vx+16,k),h=lerp(H,24,k);g.strokeRect(x0-6,vy+10-h*.85,8,h*.6);g.strokeRect(x1-2,vy+10-h*.85,8,h*.6)}
+  if(SC.fig&&!(SC.flick>0&&Math.random()<.5)){const fh=[0,18,34,62][SC.fig];scFigure(g,vx+(SC.fig==3?14:2),vy+10+fh*.08,fh)}
+  const on=!(SC.flick>0&&Math.random()<.6);if(on){g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(vx+sw,68,4,vx+sw,68,80);gr.addColorStop(0,'rgba(255,235,190,.6)');gr.addColorStop(1,'rgba(255,235,190,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}
+  else{g.fillStyle='rgba(0,0,0,.7)';g.fillRect(0,0,W,H)}}
+ else if(m=='phone'){// the feed is his point of view: you, from behind
+  g.fillStyle='#070a10';g.fillRect(0,0,W,H);g.fillStyle='#1d2430';g.fillRect(0,80,W,55);g.fillStyle='rgba(220,230,245,.6)';for(let i=0;i<30;i++)g.fillRect((i*53+t*20)%W,(i*29+t*45)%H,1.3,1.3);
+  if(ghost.on){const dx=man.x-ghost.x,dy=man.y-ghost.y,d=Math.max(20,Math.hypot(dx,dy)),rel=wrapA(Math.atan2(dy,dx)-ghost.a),sx=W/2+Math.sin(rel)*W*.9,hh=clamp(2400/d,8,170);
+   const face=Math.cos(man.a-Math.atan2(-dy,-dx));g.fillStyle='#0f1115';g.fillRect(sx-hh*.13,88-hh*.75,hh*.26,hh*.75);g.beginPath();g.ellipse(sx,88-hh*.84,hh*.1,hh*.12,0,0,TAU);g.fill();
+   if(torchOn){if(face>.6){g.fillStyle=`rgba(255,250,235,${clamp((face-.6)*2.5,0,.95)})`;g.fillRect(0,0,W,H)}else{g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,240,200,.18)';g.beginPath();g.moveTo(sx,88-hh*.5);g.lineTo(sx+Math.cos(man.a-ghost.a)*400-60,0);g.lineTo(sx+Math.cos(man.a-ghost.a)*400+60,H);g.fill();g.globalCompositeOperation='source-over'}}
+   g.strokeStyle='rgba(200,200,190,.35)';g.lineWidth=3;g.beginPath();g.moveTo(10,H);g.lineTo(40,H-28);g.stroke()}
+  else{g.drawImage(scNoise[(Math.random()*4)|0],0,0,W,H)}}
+ else{// lost: darkness, breathing, a face pressed against the lens
+  g.fillStyle='#020203';g.fillRect(0,0,W,H);if(SC.flash>0||Math.sin(t*1.3)>.97){g.save();g.filter='blur(3px)';const fg=g.createRadialGradient(120,72,10,120,72,95);fg.addColorStop(0,'#8a6a55');fg.addColorStop(.6,'#3a2a22');fg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=fg;g.fillRect(0,0,W,H);
+   g.fillStyle='#050302';g.beginPath();g.ellipse(88,60,13,7,-.1,0,TAU);g.ellipse(152,60,13,7,.1,0,TAU);g.fill();g.fillStyle='rgba(230,230,220,.8)';g.beginPath();g.arc(88,60,2.4,0,TAU);g.arc(152,60,2.4,0,TAU);g.fill();g.fillStyle='#0a0504';g.beginPath();g.ellipse(120,104,9,5,0,0,TAU);g.fill();g.restore()}}
+ g.restore();
+ // camera artefacts: noise, scanlines, vignette, LIVE tag, timecode
+ g.globalAlpha=SC.ev=='face'?.35:.14+(SC.flick>0?.25:0);g.drawImage(scNoise[(Math.random()*4)|0],0,0,W,H);g.globalAlpha=1;
+ g.fillStyle='rgba(0,0,0,.18)';for(let y=0;y<H;y+=3)g.fillRect(0,y,W,1);
+ const vg=g.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.65);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.75)');g.fillStyle=vg;g.fillRect(0,0,W,H);
+ if(Math.floor(t*2)%2){g.fillStyle='#ff2a2a';g.beginPath();g.arc(10,10,3.5,0,TAU);g.fill()}g.fillStyle='#fff';g.font="700 9px Inter,sans-serif";g.textAlign='left';g.fillText('LIVE',17,13);
+ g.textAlign='right';g.font="9px 'PT Mono',monospace";g.fillStyle='rgba(255,255,255,.75)';const s=Math.floor(t);g.fillText((m=='phone'?'cam2 ':'')+'00:'+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'),W-6,13)}
+/* Dench inside the hospital: three different endings of the stream, chosen per run */
+async function denchInside(){const v=(Math.random()*3)|0;SC.ev=null;
+ await wait(1.6);chat('DENCHIK_IRL','чат, тут ОЧЕНЬ холодно. пар изо рта','#9146ff');await wait(2.4);
+ SC.fig=1;chat('DENCHIK_IRL','вы это видите? в конце коридора','#9146ff');await wait(2.4);
+ SC.fig=2;SC.flick=.5;A.play('whisper',.35,.8,2);await wait(1.8);chat('DENCHIK_IRL','он не двигается. он просто стоит','#9146ff');await wait(2.2);
+ SC.flick=1.2;await wait(1.2);SC.fig=3;A.play('heart',.5);await wait(1.6);
+ if(v==0){SC.ev='selfie';chat('DENCHIK_IRL','ща разверну камеру. всё норм. всё норм','#9146ff');await wait(2.6);SC.behind=1;SC.red=1.2;await wait(1.8);chat('DENCHIK_IRL','он стоит у меня за спиной и дышит мне в','#9146ff');await wait(1)}
+ else if(v==1){SC.ev='mirror';chat('DENCHIK_IRL','тут зеркало. гляньте, какой я бледный','#9146ff');await wait(2.6);SC.behind=1;chat('ghost_7','за тобой в зеркале стоит водила');await wait(1.6);chat('DENCHIK_IRL','водила?? ты зачем пошёл за мной','#9146ff');await wait(2);chat('DENCHIK_IRL','стоп. ты же в машине','#9146ff');await wait(1.3)}
+ else{SC.ev='floor';A.play('hit',.5);chat('DENCHIK_IRL','у меня выбили телефон','#9146ff');await wait(2.2);SC.feet=1;A.play('steps',.4,.7);await wait(2.6);chat('DENCHIK_IRL','тут кто-то босиком. он мокрый','#9146ff');await wait(1.5)}
+ SC.ev='face';A.sting();glitchT=.6;scare=Math.max(scare,.7);if(QS.vib&&navigator.vibrate)try{navigator.vibrate([60,40,120])}catch(e){}await wait(.8);SC.ev='nosig';await wait(1.4)}
+/* ---------- road scares v3: photo from the back seat, a passenger beside you, your car on the news, knocks from the trunk, the man under the lamp ---------- */
+const EVX={seat:0,seatLook:0,fig:null,back:false,backCam:new THREE.PerspectiveCamera(70,16/9,1,1500)};
+const _bE=new THREE.Vector3(),_bT=new THREE.Vector3();
+function evRun3(e){const fx=Math.cos(player.a),fy=Math.sin(player.a);
+ if(e==15){EVX.back=true;glitchT=Math.max(glitchT,.25)}
+ else if(e==16){EVX.seat=9;EVX.seatLook=0}
+ else if(e==17){radBuild();if(!RAD.built)return;let best=null,bd=1e9;for(const k in P){const p=P[k];if(!p.n)continue;const d=Math.hypot(p.x-player.x,p.y-player.y);if(d<bd){bd=d;best=p}}
+  RAD.f=91.3;radSetOn(true);RAD.auto=12;say([['Радио','Внимание водителям. Прямо сейчас у остановки «'+(best?best.n:'Заводская')+'» едет жёлтая «Волга», бортовой номер семь. Не садитесь в эту машину. Водитель погиб десять лет назад.','radio'],['Радио','...Повторяю. Он едет мимо вас. Не смотрите в его сторону.','radio']])}
+ else if(e==18){let k=0;const kn=()=>{if(state!='play')return;A.knock();shake=Math.max(shake,3);vehBump(5)};kn();setTimeout(kn,700);setTimeout(kn,1400);setTimeout(()=>{if(state=='play'&&!talking())say([['','Стук идёт из багажника. Потом — тихо, изнутри: «Серёжа... открой. Здесь холодно».','bad']])},2600)}
+ else if(e==19){const ls=liveLamps.filter(l=>{const dx=l.x-player.x,dy=l.y-player.y,d=Math.hypot(dx,dy);return!l.off&&d>300&&d<700&&(dx*fx+dy*fy)/d>.85});if(!ls.length)return;ls.sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));
+  const L=ls[ls.length-1];EVX.fig={x:L.x,y:L.y,t:7,l:L};A.play('buzz',.6,.5,.5);for(const l of ls.slice(0,-1)){lampOff(l);setTimeout(()=>{if(!blackLamps.includes(l))lampOff(l,false)},7000)}}}
+function evTick3(dt,now){// called from render3D: places the passenger and the figure, handles the back-seat photo flag
+ if(EVX.seat>0){EVX.seat-=dt;const cm=camMode();if(cm!==2||mode!='car'||cine.on){EVX.seat=0;ghostH.g.visible=false}
+  else{pM.g.updateMatrixWorld(true);_bE.set(-1.6,-5.2,4.6).applyMatrix4(pM.body.matrixWorld);ghostH.g.visible=true;ghostH.g.position.copy(_bE);ghostH.g.rotation.y=-(player.a-.35);ghostH.spd=0;
+   if(CAMM.ly>.45&&!EVX.seatLook){EVX.seatLook=1;EVX.seat=Math.min(EVX.seat,.35);A.sting();glitchT=.5;scare=Math.max(scare,.8);if(QS.vib&&navigator.vibrate)try{navigator.vibrate(90)}catch(e){}}
+   if(EVX.seat<=0){ghostH.g.visible=false;if(!EVX.seatLook)say([['','Ты чувствуешь, что пассажирское сиденье продавлено. Будто кто-то только что встал с него.']]);else say([['','Сиденье рядом пустое. На обивке — иней в форме человека.','bad']])}}}
+ if(EVX.fig){const f=EVX.fig;f.t-=dt;const d=Math.hypot(f.x-player.x,f.y-player.y);if(f.t<=0||d<160||cine.on){EVX.fig=null;ghostH.g.visible=false;if(d<160){A.play('whoosh',.5);glitchT=.3}}
+  else{ghostH.g.visible=!(Math.random()<.05);ghostH.g.position.set(f.x+8,0,f.y+8);ghostH.g.rotation.y=-Math.atan2(player.y-f.y,player.x-f.x);ghostH.spd=0}}}
+function backCamSet(){pM.g.updateMatrixWorld(true);_bE.set(-12.5,14.8,3.6).applyMatrix4(pM.body.matrixWorld);_bT.set(6,11.6,-3.2).applyMatrix4(pM.body.matrixWorld);const c=EVX.backCam;c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();c.position.copy(_bE);c.lookAt(_bT);
+ CK.g.visible=true;for(const m of CK.hide)m.visible=false;return c}
+function backCapture(){EVX.back=false;try{const c=document.createElement('canvas');const w=360,h=Math.round(w*innerHeight/innerWidth);c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(cv,0,0,w,h);
+  // a pale hand at the edge of the frame: whoever took it was sitting right there
+  g.save();g.filter='blur(2px)';g.globalAlpha=.85;const hgr=g.createLinearGradient(0,h,0,h*.45);hgr.addColorStop(0,'#3a3833');hgr.addColorStop(1,'#a39d92');g.fillStyle=hgr;g.strokeStyle=hgr;g.lineCap='round';g.beginPath();g.ellipse(w*.9,h*1.05,w*.07,h*.13,-.35,0,TAU);g.fill();for(let k=0;k<4;k++){const bx=w*(.855+k*.022),by=h*.93;g.lineWidth=w*(.011-k*.001);g.beginPath();g.moveTo(bx,by);g.quadraticCurveTo(bx-w*(.03-k*.004),h*(.72-k*.03),bx-w*(.05-k*.012),h*(.56+Math.abs(k-1.5)*.05));g.stroke()}g.restore();
+  const im=g.getImageData(0,0,w,h);for(let i=0;i<im.data.length;i+=4){const n=(Math.random()-.5)*30,l=(im.data[i]+im.data[i+1]+im.data[i+2])/3;im.data[i]=l*.9+n;im.data[i+1]=l*.95+n;im.data[i+2]=l*1.05+n}g.putImageData(im,0,0);
+  g.font="12px 'PT Mono',monospace";g.fillStyle='#ffb46a';g.fillText('13.12 '+clockStr(),8,h-8);
+  PH.photos.unshift({src:c.toDataURL('image/jpeg',.72),t:clockStr(),haunt:true});if(PH.photos.length>12)PH.photos.pop();
+  phMsg('Неизвестный','[фото] я сзади. не оборачивайся');A.play('notify',.8,.7);setTimeout(()=>{if(state=='play'){mirrorScare(.9);A.sting()}},2600)}catch(e){}}
 /* ================= RENDER ================= */
 const fxo=document.getElementById('fxo'),fxG=fxo.querySelector('.gr'),fxR=fxo.querySelector('.rd');
 {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),d=g.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);fxG.style.backgroundImage=`url(${c.toDataURL()})`}
@@ -2334,6 +2507,7 @@ function render3D(now,dt){
  // talking heads
  if(cur&&TALK[cur.who]){const h=TALK[cur.who]();if(h&&h.head){if(h.mixer){h.head.rotation.x+=Math.sin(now/110)*.12;h.head.rotation.y+=Math.sin(now/420)*.15}}}
  ghostH.frozen=!!(ghost.vis&&ghost.frozen);
+ evTick3(dt,now);
  shaftIM.visible=camera.position.y>70;
  lampSortT-=dt;if(lampSortT<=0){lampSortT=.3;const fc=foot?man:player.x<-1000?cam:player;lampNear=liveLamps.slice().sort((a,b)=>(a.x-fc.x)**2+(a.y-fc.y)**2-((b.x-fc.x)**2+(b.y-fc.y)**2)).slice(0,5)}
  lampL.forEach((s,i)=>{const l=lampNear[i];if(!l||l.off||i>=[3,4,5,5][QS.q]){s.intensity=0;return}s.position.set(l.lx,LT-3,l.lz);s.target.position.set(l.lx,0,l.lz);
@@ -2379,18 +2553,19 @@ function render3D(now,dt){
   if(CK.g.visible){ckT-=dt;if(ckT<=0){ckT=1/12;ckDraw(spd(player)*.3,VEH.rpm,VEH.gear,VEH.fuel,VEH.temp,VEH.odo,{lights:VEH.lights,wip:VEH.wip,heat:VEH.heat,check:VEH.check});const st=radStation().s;ckRadio(RAD.on,RAD.f,st?st.n:'',radTxt(),RAD.sig)}}}hemi.intensity=.8+1.6*dawn;hemi.color.copy(HS).lerp(HD,dawn);renderer.toneMappingExposure=1.25+.2*dawn;
  const sc=Math.max(scare,glitchT>0?.6:0,fear*.5,mirrorScareT>0?.5:0);
  const useMir=carUI&&state=='play'&&EF.mr();if(useMir){const mw=Math.min(150,Wd*.34);MIR.w=Math.round(mw);MIR.h=38;MIR.x=Math.round(Wd/2-mw/2);MIR.y=8;if((mirN++)%(QS.q>=3?2:3)==0)mirRender()}else MIR.ok=false;
- if(!QS.f){fxo.style.display='block';renderer.setRenderTarget(null);renderer.render(scene,camera);if(useMir)mirBlit();if(PH.snap)phCapture();
+ const rcam=EVX.back&&mode=='car'&&state=='play'?backCamSet():(EVX.back=false,camera);
+ if(!QS.f){fxo.style.display='block';renderer.setRenderTarget(null);renderer.render(scene,rcam);if(EVX.back)backCapture();if(useMir)mirBlit();if(PH.snap)phCapture();
   const gv=[0,.09,.17][QS.g]*(foot?1.4:1)+sc*.15;fxG.style.opacity=gv;fxG.style.transform=`translate(${(Math.random()*64|0)-32}px,${(Math.random()*64|0)-32}px)`;fxR.style.opacity=Math.min(1,sc*1.3);
   hud(now,marks,carUI,topB,dashB,cm);return}
  fxo.style.display='none';
  // render + bloom + post
- renderer.setRenderTarget(rt);renderer.render(scene,camera);
+ renderer.setRenderTarget(rt);renderer.render(scene,rcam);
  const blo=EF.bl();if(blo){brightM.uniforms.tD.value=rt.texture;fsPass(brightM,bA);
  blurM.uniforms.tD.value=bA.texture;blurM.uniforms.dir.value.set(1/bA.width,0);fsPass(blurM,bB);
  blurM.uniforms.tD.value=bB.texture;blurM.uniforms.dir.value.set(0,1/bA.height);fsPass(blurM,bA)}else{renderer.setRenderTarget(bA);renderer.clear()}
  postM.uniforms.uT.value=now/1000;postM.uniforms.uS.value=sc;postM.uniforms.uV.value=foot&&!cine.on?1:0;postM.uniforms.uG.value=[0,.03,.065][QS.g]*(foot?1.5:1)+sc*.08;postM.uniforms.uB.value=blo?.55:0;
  postM.uniforms.uM.value=EF.mb()&&!title&&!cine.on&&!foot?clamp((spd(player)-120)/900,0,1)*(cm==0?.012:.03):0;postM.uniforms.uC.value.set(.5,cm==0?.5:.58);
- fsPass(postM,null);if(useMir)mirBlit();if(PH.snap)phCapture();
+ fsPass(postM,null);if(EVX.back)backCapture();if(useMir)mirBlit();if(PH.snap)phCapture();
  hud(now,marks,carUI,topB,dashB,cm);
 }
 /* ================= HUD ================= */
@@ -2512,7 +2687,7 @@ let dbgK=1,lastRaw=performance.now();function frame(now){const rdt=Math.max(0,(n
  try{render3D(now,dt)}catch(e){console.error(e)}aqTick(rdt);devTick(rdt);requestAnimationFrame(frame)}
 resetWorld();titleScene();
 $('#load').remove();requestAnimationFrame(frame);
-window.__g={get k(){return{CK,pM,camera,CAMM,VEH,QS,RAD,PH,WX,AQ,MIR,TRF,scene,renderer}},get s(){return{state,mode,gtime,player,man,cam,money,tg:tg.map(t=>[t.p.x,t.p.y,t.p.n]),ghost,act:act.label,cur:cur&&cur.text,qn:Q.length,choice:chEl.style.display=='flex',F,cine:cine.on}},
+window.__g={get k(){return{CK,pM,camera,CAMM,VEH,QS,RAD,PH,WX,AQ,MIR,TRF,scene,renderer,EVX,SC,evRun3,stream,denchInside,FS,man,ghost,scDraw}},get s(){return{state,mode,gtime,player,man,cam,money,tg:tg.map(t=>[t.p.x,t.p.y,t.p.n]),ghost,act:act.label,cur:cur&&cur.text,qn:Q.length,choice:chEl.style.display=='flex',F,cine:cine.on}},
  tp(x,y){if(mode=='car'){player.x=x;player.y=y;player.vx=player.vy=0}else{man.x=x;man.y=y}},press(){act.pressed=true},skip(){VO.stop();cur=null},pick(i){chEl.children[i]?.dispatchEvent(new Event('pointerdown'))},P,speed(k){dbgK=k},voice(v){VO.on=v},cam(x,y,a,d,h,lh){cineStart();shot(x,y,a,d,h,x,y,lh||10,1,true)},dbg(){exitCar();setGhost(player.x+110,player.y,{hunt:false});ghost.a=Math.PI;place(npc.gran,player.x+75,player.y-18,Math.PI);place(npc.dench,player.x+75,player.y+18,Math.PI);place(npc.san,player.x+95,player.y-35,Math.PI)}};
 
 </script>

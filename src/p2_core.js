@@ -163,7 +163,7 @@ reset(){}
 const CC=[0xd8d2c4,0x7d2b2b,0x2f4a6b,0xc4ac76,0x3d5a3a,0x9aa0a8,0x4e3657,0xe9e9e4,0x1d2a3d];
 let player,police,parked,parts;
 const mkCar=(x,y,a,o={})=>Object.assign({x,y,a,vx:0,vy:0,av:0,m:1,max:390,acc:270,rev:130,slip:0,gas:0,brake:0,road:1,rw:null},o);
-const circs=c=>{const fx=Math.cos(c.a),fy=Math.sin(c.a);return[-13,0,13].map(o=>[c.x+fx*o,c.y+fy*o,o])};
+const CO3=[-13,0,13];const circs=c=>{const fx=Math.cos(c.a),fy=Math.sin(c.a);return(c.co||CO3).map(o=>[c.x+fx*o,c.y+fy*o,o])};
 function stepCar(c,inp,dt){
  const fx=Math.cos(c.a),fy=Math.sin(c.a);
  let vf=c.vx*fx+c.vy*fy,vl=-c.vx*fy+c.vy*fx;
@@ -198,11 +198,11 @@ function collideStatic(c){
  return[imp,px,py];
 }
 function collideCars(a,b){
- if(Math.abs(a.x-b.x)>60||Math.abs(a.y-b.y)>60)return[0];
+ const lim=60+Math.max(a.co?a.co[a.co.length-1]:0,b.co?b.co[b.co.length-1]:0);if(Math.abs(a.x-b.x)>lim||Math.abs(a.y-b.y)>lim)return[0];
  let imp=0,px=0,py=0;
  for(const[ax,ay]of circs(a))for(const[bx,by]of circs(b)){
-  const dx=ax-bx,dy=ay-by,d=Math.hypot(dx,dy);if(d>=22||d<1e-4)continue;
-  const nx=dx/d,ny=dy/d,pen=22-d,s=a.m+b.m;
+  const rr=(a.cr||11)+(b.cr||11),dx=ax-bx,dy=ay-by,d=Math.hypot(dx,dy);if(d>=rr||d<1e-4)continue;
+  const nx=dx/d,ny=dy/d,pen=rr-d,s=a.m+b.m;
   a.x+=nx*pen*b.m/s;a.y+=ny*pen*b.m/s;b.x-=nx*pen*a.m/s;b.y-=ny*pen*a.m/s;
   const rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
   if(rel<0){const j=-1.35*rel/(1/a.m+1/b.m);a.vx+=nx*j/a.m;a.vy+=ny*j/a.m;b.vx-=nx*j/b.m;b.vy-=ny*j/b.m;
@@ -214,5 +214,6 @@ function collideCars(a,b){
 }
 function manPush(m){
  rectPush(m.x,m.y,6,(nx,ny,pen)=>{m.x+=nx*pen;m.y+=ny*pen});
- for(const c of parked.concat(police?[player,police]:[player]))for(const[cx,cy]of circs(c)){const dx=m.x-cx,dy=m.y-cy,d=Math.hypot(dx,dy);if(d<17&&d>1e-4){m.x+=dx/d*(17-d);m.y+=dy/d*(17-d)}}
+ const cs=parked.concat(police?[player,police]:[player]);if(typeof TRF!='undefined')for(const t of TRF)if(t.on)cs.push(t.car);
+ for(const c of cs){if(Math.abs(m.x-c.x)>80||Math.abs(m.y-c.y)>80)continue;const rr=6+(c.cr||11);for(const[cx,cy]of circs(c)){const dx=m.x-cx,dy=m.y-cy,d=Math.hypot(dx,dy);if(d<rr&&d>1e-4){m.x+=dx/d*(rr-d);m.y+=dy/d*(rr-d)}}}
 }
